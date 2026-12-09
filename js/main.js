@@ -49,7 +49,7 @@
     garageCam: 'orbit',     // orbit | front | side | rear
     raceMode: 'race',       // race 竞速赛 | elim 淘汰赛 | qual 晋级赛
     transmission: 'at',     // at 自动挡 | mt 手动挡
-    map: 0, randomMap: false, lastRandMap: null, laps: 3, diff: 2, colorIdx: 0, carModel: 'gt3', items: true,
+    map: 0, randomMap: true, setupFlow: false, lastRandMap: null, laps: 3, diff: 2, colorIdx: 0, carModel: 'gt3', items: true,
     time: 0, raceTime: 0, cd: 0, paused: false, cam: 0,
     finishedAt: 0, resultsShown: false, showFps: false, spectate: false, spectateId: -1,
     lapsEff: 3, loading: false,
@@ -146,7 +146,8 @@
     window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
     bindInput();
-    loadMap(0, true);
+    const initIdx = Math.floor(Math.random() * Maps.list.length);
+    loadMap(initIdx, true);
     enterMenu();
     $('loading').classList.add('hidden');
     last = performance.now();
@@ -184,6 +185,10 @@
     loadBest();
     createCars();
     if (!first) applyQuality();
+    if ((state.mode === 'boot' || state.mode === 'menu') && player) {
+      menuCamera(0);
+      syncModels(0, true);
+    }
     freezeStatic(world.root, itemVis.group);
     world._forceCull = true;
     state.loading = false;
@@ -413,9 +418,9 @@
     } else if (ui === 'menu') {
       const tab = state.menuTab || 'lobby';
       if (tab === 'lobby') target = $('startBtn');
-      else if (tab === 'tracks') target = document.querySelector('#mapCards .mcard.sel') || $('randMapBtn');
-      else if (tab === 'race') target = document.querySelector('#segMode button.sel');
-      else if (tab === 'garage') target = document.querySelector('#modelCards .mcar.sel');
+      else if (tab === 'tracks') target = (state.setupFlow || state.randomMap) ? $('tracksNextBtn') : (document.querySelector('#mapCards .mcard.sel') || $('tracksNextBtn'));
+      else if (tab === 'race') target = state.setupFlow ? $('raceNextBtn') : document.querySelector('#segMode button.sel');
+      else if (tab === 'garage') target = state.setupFlow ? $('garageStartBtn') : document.querySelector('#modelCards .mcar.sel');
       else if (tab === 'guide') target = document.querySelector('.m-view[data-view="guide"] .m-back-lobby');
     }
     if (!target || target.closest('.hidden')) target = getNavItems(ui)[0] || null;
@@ -471,6 +476,7 @@
       mouseCam.menuPitchT = 0.14;
       setGarageCam(state.garageCam || 'orbit', true);
     } else if (tab === 'lobby') {
+      state.setupFlow = false;
       state.garageCam = 'orbit';
       mouseCam.menuZoomT = 1.0;
       mouseCam.menuPitchT = 0;
@@ -599,6 +605,8 @@
     if (dot) dot.style.background = U.hex(PLAYER_COLORS[state.colorIdx]);
     if (mName) mName.textContent = (modMeta && modMeta.name) || '雷霆 GT3';
     if (pName) pName.textContent = PLAYER_COLOR_NAMES[state.colorIdx] || '竞速红';
+    const flowSum = $('raceFlowSummary');
+    if (flowSum) flowSum.textContent = `已选赛道：${state.randomMap ? `随机赛道 (${Maps.list.length} 选 1)` : m.name} · 第 2/3 步`;
   }
 
   function buildMapCards() {
@@ -742,9 +750,12 @@
     if ($('rivalDoneBtn')) $('rivalDoneBtn').onclick = closeRivals;
     if ($('rivalResetBtn')) $('rivalResetBtn').onclick = resetRivalNames;
     if ($('rivals')) $('rivals').addEventListener('pointerdown', (e) => { if (e.target === $('rivals')) closeRivals(); });
-    document.querySelectorAll('.m-back-lobby').forEach((b) => { b.onclick = () => setMenuTab('lobby'); });
-    document.querySelectorAll('.m-start-trigger').forEach((b) => { b.onclick = () => { Audio.init(); startRace(); }; });
-    if ($('tracksStartBtn')) $('tracksStartBtn').onclick = () => { Audio.init(); startRace(); };
+    document.querySelectorAll('.m-back-lobby').forEach((b) => { b.onclick = () => { state.setupFlow = false; setMenuTab('lobby'); }; });
+    document.querySelectorAll('.m-step[data-tab]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.tab); });
+    document.querySelectorAll('.m-step-prev[data-goto]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.goto); });
+    if ($('tracksNextBtn')) $('tracksNextBtn').onclick = () => setMenuTab('race');
+    if ($('raceNextBtn')) $('raceNextBtn').onclick = () => setMenuTab('garage');
+    document.querySelectorAll('.m-start-trigger').forEach((b) => { b.onclick = () => { Audio.init(); state.setupFlow = false; startRace(); }; });
     if ($('garageCams')) {
       $('garageCams').querySelectorAll('button[data-gcam]').forEach((b) => {
         b.onclick = () => setGarageCam(b.dataset.gcam);
@@ -756,7 +767,7 @@
     if ($('pauseControlsBtn')) $('pauseControlsBtn').onclick = () => { if (controls) controls.openControlSettings(); };
     syncAudioUI();
 
-    $('startBtn').onclick = () => { Audio.init(); startRace(); };
+    $('startBtn').onclick = () => { Audio.init && Audio.init(); state.setupFlow = true; setMenuTab('tracks'); };
     if ($('nextRoundBtn')) $('nextRoundBtn').onclick = () => nextQualRound();
     $('againBtn').onclick = () => { $('results').classList.add('hidden'); startRace(false); };
     $('menuBtn').onclick = () => { $('results').classList.add('hidden'); enterMenu(); };
@@ -817,8 +828,9 @@
 
   function enterMenu(keepTab) {
     resetQualTournament();
-    if (state.carsKey !== carsKey()) createCars(); else resetRace();
     state.mode = 'menu'; state.paused = false;
+    if (!keepTab) state.setupFlow = false;
+    if (state.carsKey !== carsKey()) createCars(); else resetRace();
     clearDrivingKeys(); headLook.yaw = 0;
     mouseCam.down = false; mouseCam.pointerId = -1; document.body.classList.remove('dragging');
     resetMouseCam(true);
@@ -830,6 +842,8 @@
     if (world.startLights) world.startLights.set(0, false);
     speedLines.draw(0, 0, false);
     if (!keepTab) setMenuTab('lobby'); else setMenuTab(state.menuTab || 'lobby');
+    if (player) menuCamera(0);
+    syncModels(0, true);
     syncAudioUI();
     refreshMapCards();
   }
@@ -1009,7 +1023,11 @@
           e.preventDefault();
           if (e.repeat) return;
           if (ui === 'results' || ui === 'outbox') enterMenu();
-          else if (ui === 'menu' && state.menuTab !== 'lobby') setMenuTab('lobby');
+          else if (ui === 'menu' && state.menuTab !== 'lobby') {
+            if (state.setupFlow && state.menuTab === 'garage') setMenuTab('race');
+            else if (state.setupFlow && state.menuTab === 'race') setMenuTab('tracks');
+            else setMenuTab('lobby');
+          }
           return;
         }
         if (ui === 'pause' && (e.code === 'KeyP' || acts.includes('pause'))) {
@@ -1044,7 +1062,7 @@
           const act = items.includes(document.activeElement) ? document.activeElement : focusDefaultUi(ui, true);
           if (act) {
             if (ui === 'menu' && state.menuTab === 'tracks' && act.classList.contains('mcard') && act.classList.contains('sel') && !state.randomMap) {
-              startRace();
+              setMenuTab('race');
             } else {
               act.click();
             }
@@ -1766,10 +1784,14 @@
       const cy = c.y || 0;
       m.group.position.set(c.x, cy + 0.05, c.z);
       m.group.rotation.y = c.heading;
-      // 远距离 LOD:离相机 > 46m 隐藏胎侧 / 刹车盘 / 卡钳 / 号码贴花(带回差,避免在阈值附近闪烁)
+      // 远距离 LOD:离相机 > 46m 隐藏胎侧 / 刹车盘 / 卡钳 / 号码贴花(菜单与玩家/观战车永远保留高精度细节)
       if (m.setLod) {
-        const ddx = c.x - camera.position.x, ddz = c.z - camera.position.z, d2 = ddx * ddx + ddz * ddz;
-        if (d2 > 46 * 46) m.setLod(true); else if (d2 < 40 * 40) m.setLod(false);
+        if (state.mode === 'boot' || state.mode === 'menu' || c.isPlayer || c === camTarget()) {
+          m.setLod(false);
+        } else {
+          const ddx = c.x - camera.position.x, ddz = c.z - camera.position.z, d2 = ddx * ddx + ddz * ddz;
+          if (d2 > 46 * 46) m.setLod(true); else if (d2 < 40 * 40) m.setLod(false);
+        }
       }
       // 车身侧倾/俯仰 + 贴合路面坡度
       const lat = c.yawRate * c.speed;

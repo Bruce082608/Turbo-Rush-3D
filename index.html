@@ -206,7 +206,22 @@
     touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
     scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;
   }
-  .m-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+  .m-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .m-stepper{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .m-step{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid transparent;
+    background:transparent;color:rgba(255,255,255,.6);font:600 12px var(--font);cursor:pointer;white-space:nowrap;transition:all .15s;
+  }
+  .m-step i{
+    width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    font:700 10.5px/1 var(--num);background:rgba(255,255,255,.14);color:#fff;
+  }
+  .m-step:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .m-step.done{color:#9ee8ff}
+  .m-step.done i{background:rgba(56,210,255,.26);color:#9ee8ff}
+  .m-step.active{background:linear-gradient(180deg,#ffad52,#ff7a1f);border-color:rgba(255,230,190,.6);color:#261000;font-weight:700;box-shadow:0 3px 12px rgba(255,130,30,.35)}
+  .m-step.active i{background:rgba(38,16,0,.18);color:#261000}
+  .m-step-arr{font-size:11px;opacity:.35;pointer-events:none}
   .m-panel-title{font:700 20px/1.2 var(--font);letter-spacing:.04em}
   .m-panel-title small{display:block;font:400 12px var(--font);color:rgba(220,235,255,.65);margin-top:3px;letter-spacing:.06em}
   .m-panel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -622,7 +637,8 @@
     #startBtn{min-width:120px;padding:8px 12px;font-size:16px;border-radius:11px}
     #startBtn small{display:none}
     .m-panel{padding:12px 14px;max-height:calc(100dvh - 64px - var(--sat) - var(--sab));border-radius:14px}
-    .m-panel-head{margin-bottom:8px}.m-panel-title{font-size:16px}
+    .m-panel-head{margin-bottom:8px;gap:6px}.m-panel-title{font-size:16px}
+    .m-stepper{padding:2px 4px;gap:3px}.m-step{padding:3px 7px;font-size:11px}.m-step i{width:15px;height:15px;font-size:10px}
     .track-hero{min-height:92px;margin-bottom:8px}.hero-left{padding:10px 14px}.hero-right{width:140px;padding:6px 10px}#heroTrackSvg{width:110px;height:70px}
     #heroName{font-size:20px}#mapDesc{font-size:11.5px}
     #mapCards{grid-template-columns:repeat(4,1fr);gap:7px}
@@ -679,6 +695,8 @@
     .m-chip-btn{padding:7px 9px}
     #startBtn{min-width:0;width:100%;padding:11px 16px;font-size:19px}
     .m-panel{padding:12px 12px;max-height:calc(100dvh - 122px - var(--sat) - var(--sab));border-radius:16px}
+    .m-stepper{width:100%;justify-content:space-between;order:3}
+    .m-step{flex:1;justify-content:center;padding:4px 6px;font-size:11px}
     .track-hero{min-height:118px}.hero-right{display:none}.hero-left{padding:12px 14px}
     #heroName{font-size:22px}
     #mapCards{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -773,7 +791,7 @@
     <main class="m-stage">
       <!-- 1. 主页：极简聚焦车辆与场景，底部悬浮坞 -->
       <section class="m-view active" data-view="lobby">
-        <div class="m-stage-hint">方向键 / WASD 选择 · Q / E 或 1-5 切页 · Enter 确认/发车 · 拖动环绕车身</div>
+        <div class="m-stage-hint">方向键 / WASD 选择 · Q / E 或 1-5 切页 · Enter 确认 · 拖动环绕车身</div>
         <div class="m-lobby-dock m-glass m-ui-block">
           <button id="lobbyTrackBtn" class="m-dock-track" type="button" title="前往赛道画廊选择地图">
             <div class="m-dock-thumb"><img id="lobbyTrackImg" alt="当前赛道预览" draggable="false"></div>
@@ -800,7 +818,7 @@
               <span class="m-chip-sub" id="lobbyRivalSub">自定义对手名字 ›</span>
             </button>
           </div>
-          <button id="startBtn" type="button"><span>开 始 比 赛</span><small>ENTER 快捷发车</small></button>
+          <button id="startBtn" type="button"><span>开 始 比 赛</span><small>选赛道 · 赛事 · 座驾</small></button>
         </div>
       </section>
 
@@ -808,10 +826,18 @@
       <section class="m-view" data-view="tracks">
         <div class="m-panel m-glass m-tracks-panel m-ui-block">
           <div class="m-panel-head">
-            <div class="m-panel-title">选择赛道<small>8 条实景日间赛道 · 点击卡片即时切换 3D 赛场</small></div>
+            <div class="m-panel-title">选择赛道<small>8 条实景日间赛道 · 默认随机抽取或点选指定赛道</small></div>
+            <div class="m-stepper" aria-label="备战流程">
+              <button class="m-step active" type="button" data-tab="tracks"><i>1</i><span>选赛道</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step" type="button" data-tab="race"><i>2</i><span>选赛事</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step" type="button" data-tab="garage"><i>3</i><span>选座驾</span></button>
+            </div>
             <div class="m-panel-actions">
+              <button class="m-btn-sec m-back-lobby" type="button">‹ 返回主页</button>
               <button id="randMapBtn" type="button" title="每次开局与再来一局随机抽取赛道">🎲 随机赛道</button>
-              <button id="tracksStartBtn" class="m-btn-pri" type="button">立即出发</button>
+              <button id="tracksNextBtn" class="m-btn-pri" type="button">下一步：赛事配置 ›</button>
             </div>
           </div>
           <div class="track-hero">
@@ -842,7 +868,14 @@
         <div class="m-panel m-glass m-race-panel m-ui-block">
           <div class="m-panel-head">
             <div class="m-panel-title">赛事配置<small>自由设定竞赛规则、AI 强度与道具开关</small></div>
-            <button class="m-btn-sec m-back-lobby" type="button">‹ 返回主页</button>
+            <div class="m-stepper" aria-label="备战流程">
+              <button class="m-step done" type="button" data-tab="tracks"><i>✓</i><span>选赛道</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step active" type="button" data-tab="race"><i>2</i><span>选赛事</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step" type="button" data-tab="garage"><i>3</i><span>选座驾</span></button>
+            </div>
+            <button class="m-btn-sec m-step-prev" data-goto="tracks" type="button">‹ 上一步：选赛道</button>
           </div>
           <div class="race-grid">
             <div class="race-row-2">
@@ -892,8 +925,11 @@
             </div>
           </div>
           <div class="m-panel-foot">
-            <span class="sub">所有设置自动生效，随时可发车</span>
-            <button class="m-btn-pri m-start-trigger" type="button">开始比赛</button>
+            <span class="sub" id="raceFlowSummary">已选赛道：随机赛道 · 第 2/3 步</span>
+            <div class="m-panel-actions">
+              <button class="m-btn-sec m-step-prev" data-goto="tracks" type="button">‹ 上一步</button>
+              <button id="raceNextBtn" class="m-btn-pri" type="button">下一步：选择座驾 ›</button>
+            </div>
           </div>
         </div>
       </section>
@@ -904,7 +940,14 @@
         <div class="m-garage-dock m-glass m-ui-block">
           <div class="garage-head">
             <h3>车型与涂装 GARAGE</h3>
-            <button class="m-btn-sec m-back-lobby" type="button">‹ 返回主页</button>
+            <div class="m-stepper" aria-label="备战流程">
+              <button class="m-step done" type="button" data-tab="tracks"><i>✓</i><span>选赛道</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step done" type="button" data-tab="race"><i>✓</i><span>选赛事</span></button>
+              <span class="m-step-arr">›</span>
+              <button class="m-step active" type="button" data-tab="garage"><i>3</i><span>选座驾</span></button>
+            </div>
+            <button class="m-btn-sec m-step-prev" data-goto="race" type="button">‹ 上一步：赛事配置</button>
           </div>
           <div class="model-cards" id="modelCards"></div>
           <div class="garage-desc" id="garageModelDesc"></div>
@@ -917,7 +960,7 @@
               <button type="button" data-gcam="side">侧面轮廓</button>
               <button type="button" data-gcam="rear">车尾视角</button>
             </div>
-            <button class="m-btn-pri m-start-trigger" type="button">以此座驾出战</button>
+            <button id="garageStartBtn" class="m-btn-pri m-start-trigger" type="button">🏁 开始比赛</button>
           </div>
         </div>
       </section>
