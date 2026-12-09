@@ -176,10 +176,26 @@
   }
 
   A.init = function () {
-    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+    if (A.ctx) {
+      if (A.ctx.state === 'suspended') {
+        try { Promise.resolve(A.ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
+      }
+      if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      return;
+    }
     const AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return;
     const ctx = A.ctx = new AC();
+    ctx.addEventListener('statechange', () => {
+      if (A.ctx !== ctx) return;
+      if (ctx.state === 'running') {
+        nextStep = Math.max(nextStep, ctx.currentTime + 0.05);
+        if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      }
+    });
+    if (ctx.state === 'suspended') {
+      try { Promise.resolve(ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
+    }
     master = ctx.createGain(); master.gain.value = A.muted ? 0 : 0.8;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -8; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.22;
@@ -309,8 +325,9 @@
     const ng = ctx.createGain(); ng.gain.value = 0; nn.connect(nf).connect(nlp).connect(ng).connect(sfx); nn.start();
     nitroN = { ng, nf };
     A.ready = true;
-    if (A.musicOn) A.startMusic();
+    if (A.musicOn && A.ctx.state === 'running') A.startMusic();
   };
+  A.unlock = function () { A.init(); };
 
   /* ---------------- 爆鸣 / 挂档声 ---------------- */
   /** 排气“噼啪”:带通噪声 + 低频一击 + 高频脆响 */
@@ -635,7 +652,10 @@
     if (!A.ready || musicTimer) return;
     nextStep = A.ctx.currentTime + 0.1; step = 0;
     musicTimer = setInterval(() => {
-      const ctx = A.ctx; const sixteenth = 60 / bpm / 4;
+      const ctx = A.ctx;
+      if (!ctx || ctx.state !== 'running') return;
+      if (nextStep < ctx.currentTime - 0.5) nextStep = ctx.currentTime + 0.05;
+      const sixteenth = 60 / bpm / 4;
       while (nextStep < ctx.currentTime + 0.35) { scheduleStep(step, nextStep); step++; nextStep += sixteenth; }
     }, 100);
   };

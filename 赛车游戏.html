@@ -359,16 +359,49 @@
   .tip-card b{display:block;color:#ffd23f;font-size:13.5px;margin-bottom:3px}
   .sub{font-size:12px;opacity:.6;text-align:center}
 
-  #results{background:rgba(5,12,30,.55)}
-  #results .card{width:min(640px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px 28px;border-radius:22px;background:rgba(12,18,34,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px)}
-  #results h2{font:italic 900 36px var(--num);letter-spacing:.06em;color:#ffd23f}
-  #results .you{font-size:15px;opacity:.85;margin:4px 0 14px}
-  #results table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-  #results th{font-size:11px;letter-spacing:.2em;opacity:.55;text-align:left;padding:4px 6px;font-weight:600}
-  #results td{padding:6px 6px;border-top:1px solid rgba(255,255,255,.09)}
+  #results{background:transparent;pointer-events:none;justify-content:flex-end;align-items:center;padding:calc(14px + var(--sat)) calc(14px + var(--sar)) calc(14px + var(--sab)) 0}
+  #results .card{
+    pointer-events:auto;width:min(440px,38vw);max-height:calc(100dvh - 28px - var(--sat) - var(--sab));overflow:auto;
+    touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:18px 20px;border-radius:20px;background:rgba(10,16,30,.78);
+    border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 48px rgba(0,0,0,.48);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    animation:resSlideIn .22s ease-out both;scrollbar-width:thin;
+  }
+  @keyframes resSlideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+  #results.collapsed .card{display:none}
+  #resExpandBtn{
+    pointer-events:auto;padding:10px 16px;font:700 13px var(--font);color:#ffd23f;cursor:pointer;
+    border-color:rgba(255,210,63,.55);background:rgba(10,16,30,.82);transition:all .15s;
+  }
+  #resExpandBtn:hover{background:rgba(22,32,56,.92);transform:translateX(-2px)}
+  #results.collapsed #resExpandBtn{display:inline-flex!important;align-items:center;gap:6px}
+  .res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .res-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .res-tool-btn{
+    padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:#e8f2ff;font:600 12px var(--font);cursor:pointer;white-space:nowrap;transition:all .14s;
+  }
+  .res-tool-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42)}
+  #results h2{font:italic 900 28px/1.1 var(--num);letter-spacing:.04em;color:#ffd23f}
+  #results .you{font-size:13.5px;opacity:.88;margin:4px 0 12px;line-height:1.45}
+  #results table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  #results th{font-size:10.5px;letter-spacing:.16em;opacity:.58;text-align:left;padding:4px 5px;font-weight:600}
+  #results td{padding:5px 5px;border-top:1px solid rgba(255,255,255,.09)}
+  #results tbody tr[data-cid]{cursor:pointer;transition:background .12s}
+  #results tbody tr[data-cid]:hover td{background:rgba(255,255,255,.08)}
   #results tr.me td{background:rgba(255,138,31,.2);font-weight:700}
+  #results tr.watching td{background:rgba(24,198,255,.24);box-shadow:inset 0 1px 0 rgba(56,210,255,.38),inset 0 -1px 0 rgba(56,210,255,.38)}
+  #results tr.watching td:first-child{border-left:3px solid #38d2ff}
   #results tr.cutline td{border-bottom:2px dashed rgba(255,190,90,.65)}
   #results tr.out-row td{opacity:.56}
+  #results .btns{margin-top:14px;gap:9px}
+  #results .btns button{padding:10px 8px;font-size:14px}
+  #hud.results-open #mapbox,#hud.results-open #nitrobox,#hud.results-open #driftbox,#hud.results-open #itembox,#hud.results-open #fsBtn{display:none}
+  #hud.results-open #specTag{left:31%;right:auto;bottom:14px;transform:translateX(-50%)}
+  #hud.results-open #speedo{left:31%;bottom:80px;transform:translateX(-50%)}
+  #hud.results-open #gaugeCanvas{width:clamp(240px,min(25vw,34vh),340px)}
+  #hud.results-open.cockpit #specTag{bottom:20px}
   .qbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
   .qbadge.ok{background:rgba(46,229,157,.22);color:#7bffc8;border:1px solid rgba(46,229,157,.5)}
   .qbadge.out{background:rgba(255,90,90,.2);color:#ff9e9e;border:1px solid rgba(255,90,90,.45)}
@@ -674,6 +707,15 @@
     #specTag{left:50%;right:auto;bottom:calc(96px + var(--sab));transform:translateX(-50%);padding:6px 10px}
     #hud.cockpit #nitrobox,#hud.cockpit #specTag{bottom:calc(10px + var(--sab))}
     #hud.cockpit #driftbox{bottom:calc(60px + var(--sab))}
+    #results{padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) 0}
+    #results .card{width:min(336px,44vw);padding:12px 14px;border-radius:16px}
+    #results h2{font-size:21px}#results .you{font-size:12px;margin:2px 0 8px}
+    #results table{font-size:12px}#results td{padding:4px}
+    #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:12.5px}
+    #results .kb-hint{font-size:10.5px;margin-top:7px}
+    #hud.results-open #specTag{left:27%;bottom:calc(8px + var(--sab));transform:translateX(-50%);padding:4px 8px}
+    #hud.results-open #speedo{left:27%;bottom:calc(62px + var(--sab))}
+    #hud.results-open #timebox{left:27%;transform:translateX(-50%)}
     #count{font-size:96px}#msg{font-size:26px;top:30%}#wrong{font-size:34px}
     #rearTag{top:calc(64px + var(--sat));font-size:11px;padding:3px 10px}
   }
@@ -730,6 +772,13 @@
     #hud.cockpit #nitrobox{top:calc(62px + var(--sat));bottom:auto}
     #hud.cockpit #specTag{bottom:calc(94px + var(--sab))}
     #hud.cockpit #driftbox{bottom:calc(170px + var(--sab))}
+    #results{align-items:flex-end;padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(14px + var(--sab)) 0}
+    #results .card{width:min(296px,78vw);max-height:66dvh;padding:12px 14px;border-radius:16px}
+    #results h2{font-size:22px}#results .you{font-size:12px;margin:2px 0 8px}
+    #results table{font-size:12px}#results td{padding:4px}
+    #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:13px}
+    #hud.results-open #specTag{left:50%;bottom:auto;top:calc(124px + var(--sat));transform:translateX(-50%);max-width:92vw}
+    #hud.results-open #speedo{display:none}
     #count{font-size:108px}#msg{font-size:28px;top:30%}#wrong{font-size:38px}
   }
 </style>
@@ -1013,7 +1062,7 @@
                 <div class="tip-card"><b>漂移集气与出弯喷射</b>入弯前略松油门，按住 <kbd>Space</kbd> 并向弯内打方向；漂移越久氮气充能越多，松开漂移键还会触发出弯小喷加速。</div>
                 <div class="tip-card"><b>赛场道具与淘汰/晋级赛</b>撞击彩色问号箱随机获得道具；淘汰赛中倒计时归零垫底出局；晋级赛（16进8→8进4→4进2→1v1决出冠军）每场仅前一半晋级下一轮。</div>
               </div>
-              <div class="sub" style="margin-top:12px">首次点击或发车后启用音效 · 建议使用 Chrome / Edge 打开</div>
+              <div class="sub" style="margin-top:12px">进入游戏自动启用音效 · 建议使用 Chrome / Edge 打开</div>
             </div>
           </div>
         </div>
@@ -1021,12 +1070,22 @@
     </main>
   </div>
 
-  <div id="results" class="overlay hidden"><div class="card">
-    <h2 id="resTitle">比赛结束</h2><div class="you" id="resYou"></div>
-    <table><thead><tr><th>名次</th><th>车手</th><th id="resCol">总成绩</th><th>最快圈</th></tr></thead><tbody id="resBody"></tbody></table>
-    <div class="btns"><button class="pri hidden" id="nextRoundBtn" type="button">进入下一场</button><button class="pri" id="againBtn">再来一局</button><button id="menuBtn">返回菜单</button></div>
-    <div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · Esc 返回菜单</div>
-  </div></div>
+  <div id="results" class="overlay hidden">
+    <div class="card">
+      <div class="res-head">
+        <h2 id="resTitle">比赛结束</h2>
+        <div class="res-tools">
+          <button id="resCamBtn" class="res-tool-btn" type="button" title="切换观战视角 (C)">📷 换视角</button>
+          <button id="resCollapseBtn" class="res-tool-btn" type="button" title="收起结算面板全屏观战">收起 ›</button>
+        </div>
+      </div>
+      <div class="you" id="resYou"></div>
+      <table><thead><tr><th>名次</th><th>车手</th><th id="resCol">总成绩</th><th>最快圈</th></tr></thead><tbody id="resBody"></tbody></table>
+      <div class="btns"><button class="pri hidden" id="nextRoundBtn" type="button">进入下一场</button><button class="pri" id="againBtn">再来一局</button><button id="menuBtn">返回菜单</button></div>
+      <div class="kb-hint">拖动画面观战 · 点击车手切换观战 · C 换视角 · Enter 确认 · Esc 返回菜单</div>
+    </div>
+    <button id="resExpandBtn" class="panel hidden" type="button">📊 展开结算</button>
+  </div>
 
   <div id="outbox" class="overlay hidden"><div class="card">
     <h2 id="outTitle">你被淘汰了</h2><div class="you" id="outSub"></div>
@@ -8661,10 +8720,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   A.init = function () {
-    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
+    if (A.ctx) {
+      if (A.ctx.state === 'suspended') {
+        try { Promise.resolve(A.ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
+      }
+      if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      return;
+    }
     const AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return;
     const ctx = A.ctx = new AC();
+    ctx.addEventListener('statechange', () => {
+      if (A.ctx !== ctx) return;
+      if (ctx.state === 'running') {
+        nextStep = Math.max(nextStep, ctx.currentTime + 0.05);
+        if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      }
+    });
+    if (ctx.state === 'suspended') {
+      try { Promise.resolve(ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
+    }
     master = ctx.createGain(); master.gain.value = A.muted ? 0 : 0.8;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -8; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.22;
@@ -8794,8 +8869,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const ng = ctx.createGain(); ng.gain.value = 0; nn.connect(nf).connect(nlp).connect(ng).connect(sfx); nn.start();
     nitroN = { ng, nf };
     A.ready = true;
-    if (A.musicOn) A.startMusic();
+    if (A.musicOn && A.ctx.state === 'running') A.startMusic();
   };
+  A.unlock = function () { A.init(); };
 
   /* ---------------- 爆鸣 / 挂档声 ---------------- */
   /** 排气“噼啪”:带通噪声 + 低频一击 + 高频脆响 */
@@ -9120,7 +9196,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!A.ready || musicTimer) return;
     nextStep = A.ctx.currentTime + 0.1; step = 0;
     musicTimer = setInterval(() => {
-      const ctx = A.ctx; const sixteenth = 60 / bpm / 4;
+      const ctx = A.ctx;
+      if (!ctx || ctx.state !== 'running') return;
+      if (nextStep < ctx.currentTime - 0.5) nextStep = ctx.currentTime + 0.05;
+      const sixteenth = 60 / bpm / 4;
       while (nextStep < ctx.currentTime + 0.35) { scheduleStep(step, nextStep); step++; nextStep += sixteenth; }
     }, 100);
   };
@@ -10576,6 +10655,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (controls && controls.isMobileDevice()) Q.level = 2;
 
     buildUI();
+    Audio.init && Audio.init();
     if (controls) controls.init();
     onResize();
     window.addEventListener('resize', onResize);
@@ -11207,6 +11287,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if ($('nextRoundBtn')) $('nextRoundBtn').onclick = () => nextQualRound();
     $('againBtn').onclick = () => { $('results').classList.add('hidden'); startRace(false); };
     $('menuBtn').onclick = () => { $('results').classList.add('hidden'); enterMenu(); };
+    if ($('resCamBtn')) $('resCamBtn').onclick = (e) => {
+      e.currentTarget.blur();
+      state.cam = (state.cam + 1) % 3; resetMouseCam(true);
+      showMsg(['追尾视角', '远景视角', '驾驶舱视角'][state.cam], 'info', 900);
+    };
+    if ($('resCollapseBtn')) $('resCollapseBtn').onclick = (e) => {
+      e.currentTarget.blur();
+      $('results').classList.add('collapsed');
+      $('hud').classList.remove('results-open');
+      if ($('resExpandBtn')) $('resExpandBtn').classList.remove('hidden');
+    };
+    if ($('resExpandBtn')) $('resExpandBtn').onclick = (e) => {
+      e.currentTarget.blur();
+      $('results').classList.remove('collapsed');
+      $('hud').classList.add('results-open');
+      $('resExpandBtn').classList.add('hidden');
+    };
+    if ($('resBody')) $('resBody').onclick = (e) => {
+      const tr = e.target.closest('tr[data-cid]');
+      if (!tr) return;
+      const cid = parseInt(tr.dataset.cid, 10);
+      const car = cars.find(c => c.id === cid && !c.out);
+      if (car) selectSpectate(car);
+    };
     $('resumeBtn').onclick = () => setPause(false);
     $('quitBtn').onclick = () => { setPause(false); enterMenu(); };
     for (const id of ['fsBtn', 'menuFsBtn', 'pauseFsBtn']) {
@@ -11272,6 +11376,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     resetMouseCam(true);
     releaseCockpit();
     $('menu').classList.remove('hidden'); $('hud').classList.add('hidden'); $('results').classList.add('hidden');
+    $('results').classList.remove('collapsed'); $('hud').classList.remove('results-open');
+    if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
     $('flash').classList.remove('on'); $('pause').classList.add('hidden');
     Audio.silence && Audio.silence();
@@ -11307,6 +11413,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     document.body.classList.remove('kb-nav');
     $('menu').classList.add('hidden'); $('results').classList.add('hidden'); $('hud').classList.remove('hidden');
+    $('results').classList.remove('collapsed'); $('hud').classList.remove('results-open');
+    if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     const elim = state.raceMode === 'elim';
     const qual = state.raceMode === 'qual';
     if (qual && !state.qual.usedMaps.includes(state.map)) state.qual.usedMaps.push(state.map);
@@ -11419,6 +11527,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* ---------------- 输入 ---------------- */
   function bindInput() {
+    const unlockEvents = ['pointerdown', 'touchstart', 'keydown', 'click'];
+    function tryUnlockAudio() {
+      Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+      if (Audio.ctx && Audio.ctx.state === 'running') {
+        unlockEvents.forEach((ev) => window.removeEventListener(ev, tryUnlockAudio, true));
+      }
+    }
+    unlockEvents.forEach((ev) => window.addEventListener(ev, tryUnlockAudio, { capture: true, passive: true }));
+
     window.addEventListener('pointerdown', () => document.body.classList.remove('kb-nav'), true);
     window.addEventListener('keydown', (e) => {
       if (controls && controls.isListeningKey()) {
@@ -11465,6 +11582,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             else setMenuTab('lobby');
           }
           return;
+        }
+        if (ui === 'results') {
+          if (acts.includes('cam') && !e.repeat) {
+            e.preventDefault();
+            state.cam = (state.cam + 1) % 3; resetMouseCam(true);
+            showMsg(['追尾视角', '远景视角', '驾驶舱视角'][state.cam], 'info', 900);
+            return;
+          }
+          if ((e.code === 'KeyQ' || e.code === 'KeyE') && !e.repeat) {
+            e.preventDefault();
+            switchSpectate(e.code === 'KeyE' ? 1 : -1);
+            return;
+          }
         }
         if (ui === 'pause' && (e.code === 'KeyP' || acts.includes('pause'))) {
           e.preventDefault();
@@ -11675,7 +11805,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     window.addEventListener('blur', () => { clearDrivingKeys(); stopDrag(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { stopDrag(); setPause(true); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { stopDrag(); setPause(true); }
+      else if (Audio.ctx && Audio.ctx.state === 'suspended') { Audio.init && Audio.init(); }
+    });
     document.addEventListener('fullscreenchange', onFsChange);
     document.addEventListener('webkitfullscreenchange', onFsChange);
   }
@@ -11740,7 +11873,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function loop(now) {
     requestAnimationFrame(loop);
     let dt = (now - last) / 1000; last = now;
-    if (dt > 0.1) dt = 0.1;
+    if (dt < 0) dt = 0;
+    else if (dt > 0.1) dt = 0.1;
     frame(dt, true);
   }
 
@@ -11752,6 +11886,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     state.spectateId = car.id;
     head.init = false;
     cam.yaw = car.heading;
+    if (state.resultsShown) renderResultsTable();
     showMsg('观战: ' + car.name, 'info', 900);
   }
   function switchSpectate(dir) {
@@ -12010,11 +12145,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         state.mode = 'finished'; state.finishedAt = state.time; $('outbox').classList.add('hidden');
       }
     }
-    if (p && state.mode === 'finished' && !state.resultsShown) {
-      const rest = cars.filter(c => !c.out);
-      const allDone = rest.every(c => c.finished);
-      const limit = player.out ? 6 : 10;
-      if ((allDone && state.time - state.finishedAt > 2.0) || state.time - state.finishedAt > limit) showResults();
+    if (p && state.mode === 'finished') {
+      if (!state.resultsShown) {
+        if (state.time - state.finishedAt >= 1.0) showResults();
+      } else {
+        resultsT -= dt;
+        if (resultsT <= 0) { resultsT = 0.25; renderResultsTable(); }
+      }
     }
 
     // 特效 + 模型同步
@@ -12141,12 +12278,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return String(m).padStart(2, '0') + ':' + s.toFixed(3).padStart(6, '0');
   }
 
-  function showResults() {
-    state.resultsShown = true;
+  let resultsT = 0;
+  function renderResultsTable() {
     const elim = state.raceMode === 'elim';
     const qual = state.raceMode === 'qual';
-    const sorted = state.sorted;
-    const body = $('resBody'); body.innerHTML = '';
+    const sorted = state.sorted || cars;
+    const body = $('resBody');
+    if (!body) return;
+    body.innerHTML = '';
     const best = Math.min(...cars.map(c => c.bestLap || 1e9));
     const cut = qual ? state.qual.cut : 0;
     const isFinal = qual && cars.length <= 2;
@@ -12160,15 +12299,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       state.qual.nextRoster = null;
     }
 
+    const watching = state.spectate ? camTarget() : null;
     $('resCol').textContent = elim ? '结果' : '总成绩';
     sorted.forEach((c, i) => {
       const tr = document.createElement('tr');
+      if (!c.out) tr.dataset.cid = String(c.id);
       if (c.isPlayer) tr.classList.add('me');
+      if (watching && watching === c) tr.classList.add('watching');
       if (qual && i === cut - 1 && i < sorted.length - 1) tr.classList.add('cutline');
       if (qual && i >= cut) tr.classList.add('out-row');
       let t;
-      if (elim) t = c.out ? `第 ${c.outRound} 轮淘汰 · ${fmt(c.outTime)}` : (c.finished ? '决赛 ' + fmt(c.finishTime) : `决赛 距终点 ${Math.max(0, Math.round(state.lapsEff * Track.L - c.total))} m`);
-      else t = c.finished ? fmt(c.finishTime) : '未完赛';
+      if (elim) {
+        t = c.out ? `第 ${c.outRound} 轮淘汰 · ${fmt(c.outTime)}` : (c.finished ? '决赛 ' + fmt(c.finishTime) : `距终点 ${Math.max(0, Math.round(state.lapsEff * Track.L - c.total))} m`);
+      } else {
+        t = c.finished ? fmt(c.finishTime) : `行驶中 · 距终点 ${Math.max(0, Math.round(state.lapsEff * Track.L - c.total))} m`;
+      }
       let badge = '';
       if (qual) {
         if (isFinal) badge = i === 0 ? '<span class="qbadge champ">🏆 冠军</span>' : '<span class="qbadge out">亚军</span>';
@@ -12178,6 +12323,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       tr.innerHTML = `<td>${medal}</td><td><u style="background:${U.hex(c.color)}"></u>${c.name}${badge}</td><td>${t}</td><td>${c.bestLap && !elim ? fmt(c.bestLap) : '--'}${c.bestLap === best && !elim ? ' ★' : ''}</td>`;
       body.appendChild(tr);
     });
+  }
+
+  function showResults() {
+    state.resultsShown = true;
+    state.spectate = true;
+    const alive = spectateList();
+    if (state.spectateId < 0 || !alive.some(c => c.id === state.spectateId)) {
+      state.spectateId = player.out ? (alive[0] ? alive[0].id : -1) : player.id;
+    }
+    const elim = state.raceMode === 'elim';
+    const qual = state.raceMode === 'qual';
+    const cut = qual ? state.qual.cut : 0;
+    const isFinal = qual && cars.length <= 2;
+    const qualified = qual && player.rank <= cut;
+    renderResultsTable();
+    resultsT = 0.25;
     const r = player.rank;
     const nextBtn = $('nextRoundBtn'), againBtn = $('againBtn');
     if (nextBtn) nextBtn.classList.add('hidden');
@@ -12205,7 +12366,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       $('resTitle').textContent = r === 1 ? '🏆 冠军!' : r <= 3 ? `第 ${r} 名 · 登上领奖台` : `第 ${r} 名`;
       $('resYou').textContent = `总用时 ${fmt(player.finishTime)} · 你的最快圈 ${fmt(player.bestLap)}` + (bestLapAll ? ` · 本图历史最快 ${fmt(bestLapAll)}` : '');
     }
-    $('results').classList.remove('hidden');
+    $('hud').classList.add('spec', 'results-open');
+    $('results').classList.remove('hidden', 'collapsed');
+    if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     $('outbox').classList.add('hidden');
     clearDrivingKeys();
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
@@ -12726,7 +12889,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (controls) controls.syncRuntimeVisuals(p, Items.INFO, Items.time, state.time);
     const elim = state.raceMode === 'elim';
     const alive = activeCars().length;
-    const v = (p.out ? camTarget() : p) || p;            // 被淘汰后速度表显示正在观战的车
+    const v = (p.out || state.spectate) ? camTarget() : p;            // 观战时速度表显示正在观战的车
     const kmh = Math.abs(v.vf) * 3.6;
     // 档位(与发动机声浪共用同一套换挡点, 手动挡直接读车辆挡位)
     const gear = gearLabelOf(v);

@@ -359,16 +359,49 @@
   .tip-card b{display:block;color:#ffd23f;font-size:13.5px;margin-bottom:3px}
   .sub{font-size:12px;opacity:.6;text-align:center}
 
-  #results{background:rgba(5,12,30,.55)}
-  #results .card{width:min(640px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px 28px;border-radius:22px;background:rgba(12,18,34,.78);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px)}
-  #results h2{font:italic 900 36px var(--num);letter-spacing:.06em;color:#ffd23f}
-  #results .you{font-size:15px;opacity:.85;margin:4px 0 14px}
-  #results table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-  #results th{font-size:11px;letter-spacing:.2em;opacity:.55;text-align:left;padding:4px 6px;font-weight:600}
-  #results td{padding:6px 6px;border-top:1px solid rgba(255,255,255,.09)}
+  #results{background:transparent;pointer-events:none;justify-content:flex-end;align-items:center;padding:calc(14px + var(--sat)) calc(14px + var(--sar)) calc(14px + var(--sab)) 0}
+  #results .card{
+    pointer-events:auto;width:min(440px,38vw);max-height:calc(100dvh - 28px - var(--sat) - var(--sab));overflow:auto;
+    touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:18px 20px;border-radius:20px;background:rgba(10,16,30,.78);
+    border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 48px rgba(0,0,0,.48);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    animation:resSlideIn .22s ease-out both;scrollbar-width:thin;
+  }
+  @keyframes resSlideIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+  #results.collapsed .card{display:none}
+  #resExpandBtn{
+    pointer-events:auto;padding:10px 16px;font:700 13px var(--font);color:#ffd23f;cursor:pointer;
+    border-color:rgba(255,210,63,.55);background:rgba(10,16,30,.82);transition:all .15s;
+  }
+  #resExpandBtn:hover{background:rgba(22,32,56,.92);transform:translateX(-2px)}
+  #results.collapsed #resExpandBtn{display:inline-flex!important;align-items:center;gap:6px}
+  .res-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .res-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .res-tool-btn{
+    padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:#e8f2ff;font:600 12px var(--font);cursor:pointer;white-space:nowrap;transition:all .14s;
+  }
+  .res-tool-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.42)}
+  #results h2{font:italic 900 28px/1.1 var(--num);letter-spacing:.04em;color:#ffd23f}
+  #results .you{font-size:13.5px;opacity:.88;margin:4px 0 12px;line-height:1.45}
+  #results table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+  #results th{font-size:10.5px;letter-spacing:.16em;opacity:.58;text-align:left;padding:4px 5px;font-weight:600}
+  #results td{padding:5px 5px;border-top:1px solid rgba(255,255,255,.09)}
+  #results tbody tr[data-cid]{cursor:pointer;transition:background .12s}
+  #results tbody tr[data-cid]:hover td{background:rgba(255,255,255,.08)}
   #results tr.me td{background:rgba(255,138,31,.2);font-weight:700}
+  #results tr.watching td{background:rgba(24,198,255,.24);box-shadow:inset 0 1px 0 rgba(56,210,255,.38),inset 0 -1px 0 rgba(56,210,255,.38)}
+  #results tr.watching td:first-child{border-left:3px solid #38d2ff}
   #results tr.cutline td{border-bottom:2px dashed rgba(255,190,90,.65)}
   #results tr.out-row td{opacity:.56}
+  #results .btns{margin-top:14px;gap:9px}
+  #results .btns button{padding:10px 8px;font-size:14px}
+  #hud.results-open #mapbox,#hud.results-open #nitrobox,#hud.results-open #driftbox,#hud.results-open #itembox,#hud.results-open #fsBtn{display:none}
+  #hud.results-open #specTag{left:31%;right:auto;bottom:14px;transform:translateX(-50%)}
+  #hud.results-open #speedo{left:31%;bottom:80px;transform:translateX(-50%)}
+  #hud.results-open #gaugeCanvas{width:clamp(240px,min(25vw,34vh),340px)}
+  #hud.results-open.cockpit #specTag{bottom:20px}
   .qbadge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
   .qbadge.ok{background:rgba(46,229,157,.22);color:#7bffc8;border:1px solid rgba(46,229,157,.5)}
   .qbadge.out{background:rgba(255,90,90,.2);color:#ff9e9e;border:1px solid rgba(255,90,90,.45)}
@@ -674,6 +707,15 @@
     #specTag{left:50%;right:auto;bottom:calc(96px + var(--sab));transform:translateX(-50%);padding:6px 10px}
     #hud.cockpit #nitrobox,#hud.cockpit #specTag{bottom:calc(10px + var(--sab))}
     #hud.cockpit #driftbox{bottom:calc(60px + var(--sab))}
+    #results{padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) 0}
+    #results .card{width:min(336px,44vw);padding:12px 14px;border-radius:16px}
+    #results h2{font-size:21px}#results .you{font-size:12px;margin:2px 0 8px}
+    #results table{font-size:12px}#results td{padding:4px}
+    #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:12.5px}
+    #results .kb-hint{font-size:10.5px;margin-top:7px}
+    #hud.results-open #specTag{left:27%;bottom:calc(8px + var(--sab));transform:translateX(-50%);padding:4px 8px}
+    #hud.results-open #speedo{left:27%;bottom:calc(62px + var(--sab))}
+    #hud.results-open #timebox{left:27%;transform:translateX(-50%)}
     #count{font-size:96px}#msg{font-size:26px;top:30%}#wrong{font-size:34px}
     #rearTag{top:calc(64px + var(--sat));font-size:11px;padding:3px 10px}
   }
@@ -730,6 +772,13 @@
     #hud.cockpit #nitrobox{top:calc(62px + var(--sat));bottom:auto}
     #hud.cockpit #specTag{bottom:calc(94px + var(--sab))}
     #hud.cockpit #driftbox{bottom:calc(170px + var(--sab))}
+    #results{align-items:flex-end;padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(14px + var(--sab)) 0}
+    #results .card{width:min(296px,78vw);max-height:66dvh;padding:12px 14px;border-radius:16px}
+    #results h2{font-size:22px}#results .you{font-size:12px;margin:2px 0 8px}
+    #results table{font-size:12px}#results td{padding:4px}
+    #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:13px}
+    #hud.results-open #specTag{left:50%;bottom:auto;top:calc(124px + var(--sat));transform:translateX(-50%);max-width:92vw}
+    #hud.results-open #speedo{display:none}
     #count{font-size:108px}#msg{font-size:28px;top:30%}#wrong{font-size:38px}
   }
 </style>
@@ -1013,7 +1062,7 @@
                 <div class="tip-card"><b>漂移集气与出弯喷射</b>入弯前略松油门，按住 <kbd>Space</kbd> 并向弯内打方向；漂移越久氮气充能越多，松开漂移键还会触发出弯小喷加速。</div>
                 <div class="tip-card"><b>赛场道具与淘汰/晋级赛</b>撞击彩色问号箱随机获得道具；淘汰赛中倒计时归零垫底出局；晋级赛（16进8→8进4→4进2→1v1决出冠军）每场仅前一半晋级下一轮。</div>
               </div>
-              <div class="sub" style="margin-top:12px">首次点击或发车后启用音效 · 建议使用 Chrome / Edge 打开</div>
+              <div class="sub" style="margin-top:12px">进入游戏自动启用音效 · 建议使用 Chrome / Edge 打开</div>
             </div>
           </div>
         </div>
@@ -1021,12 +1070,22 @@
     </main>
   </div>
 
-  <div id="results" class="overlay hidden"><div class="card">
-    <h2 id="resTitle">比赛结束</h2><div class="you" id="resYou"></div>
-    <table><thead><tr><th>名次</th><th>车手</th><th id="resCol">总成绩</th><th>最快圈</th></tr></thead><tbody id="resBody"></tbody></table>
-    <div class="btns"><button class="pri hidden" id="nextRoundBtn" type="button">进入下一场</button><button class="pri" id="againBtn">再来一局</button><button id="menuBtn">返回菜单</button></div>
-    <div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · Esc 返回菜单</div>
-  </div></div>
+  <div id="results" class="overlay hidden">
+    <div class="card">
+      <div class="res-head">
+        <h2 id="resTitle">比赛结束</h2>
+        <div class="res-tools">
+          <button id="resCamBtn" class="res-tool-btn" type="button" title="切换观战视角 (C)">📷 换视角</button>
+          <button id="resCollapseBtn" class="res-tool-btn" type="button" title="收起结算面板全屏观战">收起 ›</button>
+        </div>
+      </div>
+      <div class="you" id="resYou"></div>
+      <table><thead><tr><th>名次</th><th>车手</th><th id="resCol">总成绩</th><th>最快圈</th></tr></thead><tbody id="resBody"></tbody></table>
+      <div class="btns"><button class="pri hidden" id="nextRoundBtn" type="button">进入下一场</button><button class="pri" id="againBtn">再来一局</button><button id="menuBtn">返回菜单</button></div>
+      <div class="kb-hint">拖动画面观战 · 点击车手切换观战 · C 换视角 · Enter 确认 · Esc 返回菜单</div>
+    </div>
+    <button id="resExpandBtn" class="panel hidden" type="button">📊 展开结算</button>
+  </div>
 
   <div id="outbox" class="overlay hidden"><div class="card">
     <h2 id="outTitle">你被淘汰了</h2><div class="you" id="outSub"></div>
