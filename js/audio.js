@@ -17,7 +17,7 @@
 
   const A = { cabin: 0, cabinT: 0, ctx: null, muted: false, musicOn: true, ready: false, rpm: 1100, gear: 0 };
   let master, comp, sfx, music, engBus, noiseBuf, skid = {}, wind = {}, nitroN = {}, E = null, waveA = null, waveB = null;
-  let musicTimer = null, nextStep = 0, step = 0, bpm = 138;
+  let musicTimer = null, nextStep = 0, step = 0, bpm = 138, synthVol = 0.48;
 
   /* ---------------- 采样音频解码与无缝循环处理 ---------------- */
   function b64ToArrayBuffer(b64) {
@@ -180,7 +180,7 @@
       if (A.ctx.state === 'suspended') {
         try { Promise.resolve(A.ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
       }
-      if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      if (A.ready && A.musicOn) A.startMusic();
       return;
     }
     const AC = root.AudioContext || root.webkitAudioContext;
@@ -190,7 +190,7 @@
       if (A.ctx !== ctx) return;
       if (ctx.state === 'running') {
         nextStep = Math.max(nextStep, ctx.currentTime + 0.05);
-        if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+        if (A.ready && A.musicOn) A.startMusic();
       }
     });
     if (ctx.state === 'suspended') {
@@ -204,7 +204,7 @@
     const post = ctx.createGain(); post.gain.value = 0.9;
     master.connect(comp); comp.connect(post); post.connect(soft); soft.connect(ctx.destination);
     sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
-    music = ctx.createGain(); music.gain.value = A.musicOn ? 0.16 : 0; music.connect(master);
+    music = ctx.createGain(); music.gain.value = (A.musicOn && !(root.G && root.G.Radio)) ? 0.34 * synthVol : 0; music.connect(master);
     noiseBuf = noiseBuffer(ctx);
 
     /* ---- 发动机总线:干声 + 轻微空间感(短反馈延迟) ---- */
@@ -325,9 +325,9 @@
     const ng = ctx.createGain(); ng.gain.value = 0; nn.connect(nf).connect(nlp).connect(ng).connect(sfx); nn.start();
     nitroN = { ng, nf };
     A.ready = true;
-    if (A.musicOn && A.ctx.state === 'running') A.startMusic();
+    if (A.musicOn && (A.ctx.state === 'running' || (root.G && root.G.Radio))) A.startMusic();
   };
-  A.unlock = function () { A.init(); };
+  A.unlock = function () { A.init(); if (root.G && root.G.Radio) root.G.Radio.unlock(); };
 
   /* ---------------- 爆鸣 / 挂档声 ---------------- */
   /** 排气“噼啪”:带通噪声 + 低频一击 + 高频脆响 */
@@ -610,13 +610,17 @@
   A.setMuted = function (m) {
     A.muted = m;
     if (A.ready) master.gain.setTargetAtTime(m ? 0 : 0.8, A.ctx.currentTime, 0.05);
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
   };
   A.toggleMute = function () { A.setMuted(!A.muted); return A.muted; };
   A.setMusic = function (on) {
     A.musicOn = on;
-    if (!A.ready) return;
-    music.gain.setTargetAtTime(on ? 0.16 : 0, A.ctx.currentTime, 0.1);
-    if (on && !musicTimer) A.startMusic();
+    if (A.ready) {
+      if (musicTimer) music.gain.setTargetAtTime(on ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.1);
+      else if (!on) music.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08);
+    }
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
+    else if (on && A.ready && !musicTimer) A.startMusic();
   };
   A.toggleMusic = function () { A.setMusic(!A.musicOn); return A.musicOn; };
 
@@ -648,8 +652,16 @@
     mnote(mtof(ch[arp] + 12), t, sixteenth * 0.9, 'square', 0.085, 2600);
     if (pos === 0) for (const n of ch) mnote(mtof(n), t, sixteenth * 15, 'triangle', 0.07, 1200);
   }
-  A.startMusic = function () {
-    if (!A.ready || musicTimer) return;
+  A.setSynthVolume = function (v) {
+    synthVol = clamp(v, 0, 1);
+    if (A.ready && music && musicTimer) {
+      music.gain.setTargetAtTime(A.musicOn ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.08);
+    }
+  };
+  A.startSynthMusic = function () {
+    if (!A.ready) return;
+    if (music) music.gain.setTargetAtTime(A.musicOn ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.1);
+    if (musicTimer) return;
     nextStep = A.ctx.currentTime + 0.1; step = 0;
     musicTimer = setInterval(() => {
       const ctx = A.ctx;
@@ -659,7 +671,21 @@
       while (nextStep < ctx.currentTime + 0.35) { scheduleStep(step, nextStep); step++; nextStep += sixteenth; }
     }, 100);
   };
-  A.stopMusic = function () { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } };
+  A.stopSynthMusic = function () {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (A.ready && music) music.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08);
+  };
+  A.startMusic = function () {
+    if (root.G && root.G.Radio) {
+      root.G.Radio.ensurePlaying();
+      return;
+    }
+    A.startSynthMusic();
+  };
+  A.stopMusic = function () {
+    A.stopSynthMusic();
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
+  };
 
   A._GB = GB; A._gearStep = gearStep; A._newBox = newBox; A.TOP = TOP; A.IDLE = IDLE; A.REDLINE = REDLINE;
   G.Audio = A;

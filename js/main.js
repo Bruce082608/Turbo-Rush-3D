@@ -3,7 +3,7 @@
  * ============================================================ */
 (function () {
   'use strict';
-  const G = window.G, Ph = G.Phys, P = Ph.P, U = G.Utils, Track = G.Track, Audio = G.Audio, Items = G.Items, Maps = G.Maps;
+  const G = window.G, Ph = G.Phys, P = Ph.P, U = G.Utils, Track = G.Track, Audio = G.Audio, Radio = G.Radio, Items = G.Items, Maps = G.Maps;
   const $ = (id) => document.getElementById(id);
   const clamp = U.clamp, wrapAngle = Ph.wrapAngle;
 
@@ -140,7 +140,12 @@
     if (controls && controls.isMobileDevice()) Q.level = 2;
 
     buildUI();
+    if (Radio) {
+      Radio.init();
+      Radio.onChange(onRadioChange);
+    }
     Audio.init && Audio.init();
+    syncAudioUI();
     if (controls) controls.init();
     onResize();
     window.addEventListener('resize', onResize);
@@ -522,8 +527,184 @@
       muteBtn.classList.toggle('off', !!Audio.muted);
     }
     if (musicBtn) {
-      musicBtn.textContent = Audio.musicOn ? '🎵 音乐' : '🎵 关音乐';
+      const st = Radio ? Radio.getStation() : null;
+      musicBtn.textContent = (!Audio.musicOn || Audio.muted) ? '📻 电台(关)' : `📻 ${st ? st.name : '电台'}`;
       musicBtn.classList.toggle('off', !Audio.musicOn);
+    }
+    if (Radio) syncRadioUI(Radio.getState());
+  }
+
+  /* ---------------- 极速音乐电台 UI ---------------- */
+  let radioToastTimer = 0, radioOpenedFromPause = false, lastRadioTrackKey = '';
+  function radioOpen() { const el = $('radioModal'); return Boolean(el && !el.classList.contains('hidden')); }
+  function openRadioModal() {
+    if (!$('radioModal')) return;
+    radioOpenedFromPause = Boolean(state.paused && $('pause') && !$('pause').classList.contains('hidden'));
+    if (radioOpenedFromPause) $('pause').classList.add('hidden');
+    if ($('radioToast')) $('radioToast').classList.remove('show');
+    $('radioModal').classList.remove('hidden');
+    Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+    if (Radio) syncRadioUI(Radio.getState());
+    const btn = $('radDoneBtn');
+    if (btn && document.body.classList.contains('kb-nav')) btn.focus({ preventScroll: true });
+  }
+  function closeRadioModal() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if ($('radioModal')) $('radioModal').classList.add('hidden');
+    if (radioOpenedFromPause && state.paused && $('pause')) {
+      $('pause').classList.remove('hidden');
+      radioOpenedFromPause = false;
+      requestAnimationFrame(() => focusDefaultUi('pause', document.body.classList.contains('kb-nav')));
+      return;
+    }
+    radioOpenedFromPause = false;
+    const b = $('menuMusicBtn');
+    if (state.mode === 'menu' && b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function buildRadioUI() {
+    if (!Radio) return;
+    const stWrap = $('radStations');
+    if (stWrap) {
+      stWrap.innerHTML = '';
+      for (const st of Radio.STATIONS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rad-st-card';
+        b.dataset.station = st.id;
+        b.innerHTML = `<span class="ico">${st.icon}</span><b>${st.name}</b><small>${st.en}</small><em>${st.tag}</em>`;
+        b.onclick = () => {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          Radio.setStation(st.id);
+          syncAudioUI();
+        };
+        stWrap.appendChild(b);
+      }
+    }
+    if ($('radDoneBtn')) $('radDoneBtn').onclick = closeRadioModal;
+    if ($('radioModal')) $('radioModal').addEventListener('pointerdown', (e) => { if (e.target === $('radioModal')) closeRadioModal(); });
+    if ($('radMusicToggle')) $('radMusicToggle').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('radShuffleToggle')) $('radShuffleToggle').onclick = () => { Radio.toggleShuffle(); };
+    if ($('radPrevBtn')) $('radPrevBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.prev(); syncAudioUI(); };
+    if ($('radPlayBtn')) $('radPlayBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('radNextBtn')) $('radNextBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); };
+    if ($('radVol')) $('radVol').addEventListener('input', (e) => { Radio.setVolume(parseInt(e.target.value, 10) / 100); });
+    if ($('rpMetaBtn')) $('rpMetaBtn').onclick = openRadioModal;
+    if ($('rpOpen')) $('rpOpen').onclick = openRadioModal;
+    if ($('rpPrev')) $('rpPrev').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.prev(); syncAudioUI(); };
+    if ($('rpNext')) $('rpNext').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); };
+    if ($('rpToggle')) $('rpToggle').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); const on = Audio.toggleMusic(); syncAudioUI(); showMsg(on ? '音乐开启' : '音乐关闭', 'info', 700); };
+    if ($('rtNext')) $('rtNext').onclick = (e) => { e.currentTarget.blur(); Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Radio.next(false); };
+    if ($('rtOpen')) $('rtOpen').onclick = (e) => { e.currentTarget.blur(); if (state.mode === 'racing' || state.mode === 'countdown' || state.mode === 'finished') setPause(true); openRadioModal(); };
+    if ($('pauseRadioBtn')) $('pauseRadioBtn').onclick = openRadioModal;
+  }
+  function showRadioToast() {
+    const toast = $('radioToast');
+    if (!toast || !Radio) return;
+    const info = Radio.getState();
+    if (!info.musicOn || radioOpen()) return;
+    if ($('rtEq')) $('rtEq').classList.toggle('on', info.status === 'playing' || info.status === 'synth' || info.status === 'offline');
+    if ($('rtStation')) $('rtStation').textContent = `${info.station.icon} ${info.station.name} · ${info.station.en}`;
+    const title = info.track ? info.track.title : (info.status === 'offline' ? '合成器离线电台 (Offline Synth)' : 'Turbo Synthwave');
+    const artist = info.track ? info.track.artist : (info.status === 'offline' ? '网络连接受限 · 已自动切换离线合成' : 'WebAudio Live Synthesizer');
+    if ($('rtTitle')) $('rtTitle').textContent = title;
+    if ($('rtArtist')) $('rtArtist').textContent = artist;
+    toast.style.borderLeftColor = info.station.color || '#18c6ff';
+    toast.classList.add('show');
+    clearTimeout(radioToastTimer);
+    radioToastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+  }
+  function syncRadioUI(info) {
+    if (!info && Radio) info = Radio.getState();
+    if (!info) return;
+    const st = info.station;
+    const tr = info.track;
+    const isLive = info.musicOn && (info.status === 'playing' || info.status === 'synth' || info.status === 'offline');
+    const statusTxt = !info.musicOn ? (info.muted ? '已静音' : '已关闭')
+      : info.status === 'loading' ? '缓冲中…'
+      : info.status === 'waiting' ? '点击页面即播'
+      : info.status === 'offline' ? '离线合成中'
+      : info.status === 'synth' ? '实时合成中'
+      : info.status === 'playing' ? '播放中' : '就绪';
+    const songLabel = !info.musicOn ? '背景音乐已关闭'
+      : tr ? `${tr.title} - ${tr.artist}`
+      : (info.status === 'offline' ? '合成器兜底播放中' : 'Turbo Synthwave (离线)');
+
+    const mb = $('menuMusicBtn');
+    if (mb) {
+      mb.textContent = (!Audio.musicOn || Audio.muted) ? '📻 电台(关)' : `📻 ${st.name}`;
+      mb.classList.toggle('off', !Audio.musicOn);
+    }
+    if ($('rpEq')) $('rpEq').classList.toggle('on', isLive);
+    if ($('rpStation')) $('rpStation').textContent = `${st.icon} ${st.name} · ${statusTxt}`;
+    if ($('rpTrack')) $('rpTrack').textContent = songLabel;
+    if ($('rpToggle')) {
+      $('rpToggle').textContent = (Audio.musicOn && !Audio.muted) ? '🔊' : '🔇';
+      $('rpToggle').classList.toggle('off', !Audio.musicOn || Audio.muted);
+    }
+    if ($('pauseRadioNow')) {
+      $('pauseRadioNow').textContent = `${st.icon} ${st.name} · ${tr ? tr.title + ' - ' + tr.artist : songLabel}`;
+    }
+
+    if ($('radEq')) $('radEq').classList.toggle('on', isLive);
+    if ($('radNowStation')) {
+      $('radNowStation').textContent = `${st.icon} ${st.en}`;
+      $('radNowStation').style.borderColor = st.color;
+    }
+    if ($('radNowStatus')) $('radNowStatus').textContent = statusTxt;
+    if ($('radNowTitle')) $('radNowTitle').textContent = tr ? tr.title : (st.type === 'synth' ? 'Turbo Synthwave' : 'Offline Synth Fallback');
+    if ($('radNowArtist')) $('radNowArtist').textContent = tr ? tr.artist : (info.status === 'offline' ? '网络受限，已自动启用内置合成器' : '内置实时程序合成节拍');
+    if ($('radPlayBtn')) $('radPlayBtn').textContent = (Audio.musicOn && !Audio.muted) ? '⏸' : '▶';
+    if ($('radMusicToggle')) {
+      $('radMusicToggle').textContent = Audio.musicOn ? '🔊 音乐：开' : '🔇 音乐：关';
+      $('radMusicToggle').classList.toggle('sel', Audio.musicOn);
+    }
+    if ($('radShuffleToggle')) {
+      $('radShuffleToggle').textContent = info.shuffle ? '🔀 随机播放：开' : '🔁 顺序播放';
+    }
+    const volPct = Math.round(info.volume * 100);
+    if ($('radVol') && document.activeElement !== $('radVol')) $('radVol').value = String(volPct);
+    if ($('radVolVal')) $('radVolVal').textContent = volPct + '%';
+
+    const stWrap = $('radStations');
+    if (stWrap) {
+      stWrap.querySelectorAll('.rad-st-card').forEach((c) => {
+        const sel = c.dataset.station === st.id;
+        c.classList.toggle('sel', sel);
+        c.style.borderColor = sel ? st.color : '';
+      });
+    }
+    const trHead = $('radTrackHead'), trList = $('radTracks');
+    const trackKey = `${st.id}:${tr ? tr.id : ''}:${info.status}`;
+    if (trList && trHead && (radioOpen() || trackKey !== lastRadioTrackKey)) {
+      lastRadioTrackKey = trackKey;
+      const list = info.tracks || [];
+      if (st.type === 'synth') {
+        trHead.textContent = '实时合成器频道 LIVE SYNTH';
+        trList.innerHTML = '<div class="rad-empty">🎹 无需网络，由 WebAudio 实时合成 Am-F-C-G 动感电子节拍，适合离线或纯享电子律动时收听。</div>';
+      } else {
+        trHead.textContent = `${st.name} 歌单 · 共 ${list.length} 首（点击立即播放）`;
+        trList.innerHTML = '';
+        list.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const cur = tr && tr.id === item.id;
+          btn.className = 'rad-trk' + (cur ? ' playing' : '');
+          btn.innerHTML = `<i>${cur ? '▶' : idx + 1}</i><span class="tmain"><span class="ttitle">${item.title}</span><span class="tart">${item.artist}</span></span><span class="tgen">${item.genre}</span>`;
+          btn.onclick = () => {
+            Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+            Radio.playTrack(item.id);
+            syncAudioUI();
+          };
+          trList.appendChild(btn);
+        });
+      }
+    }
+  }
+  function onRadioChange(info, opts) {
+    syncRadioUI(info);
+    if (opts && opts.toast && info.musicOn && (state.mode === 'countdown' || state.mode === 'racing' || state.mode === 'finished')) {
+      showRadioToast();
     }
   }
 
@@ -763,7 +944,8 @@
       });
     }
     if ($('menuMuteBtn')) $('menuMuteBtn').onclick = () => { Audio.init(); Audio.toggleMute(); syncAudioUI(); };
-    if ($('menuMusicBtn')) $('menuMusicBtn').onclick = () => { Audio.init(); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('menuMusicBtn')) $('menuMusicBtn').onclick = openRadioModal;
+    buildRadioUI();
     if ($('menuControlsBtn')) $('menuControlsBtn').onclick = () => { if (controls) controls.openControlSettings(); };
     if ($('pauseControlsBtn')) $('pauseControlsBtn').onclick = () => { if (controls) controls.openControlSettings(); };
     syncAudioUI();
@@ -837,7 +1019,11 @@
     const muteBtn = $('menuMuteBtn');
     if (muteBtn) muteBtn.title = `音效开关 (${first('mute')})`;
     const musicBtn = $('menuMusicBtn');
-    if (musicBtn) musicBtn.title = `背景音乐开关 (${first('music')})`;
+    if (musicBtn) musicBtn.title = `极速音乐电台 · [${first('radioStation')}] 换台 / [${first('radioNext')}] 切歌 / [${first('music')}] 开关`;
+    if ($('rpNext')) $('rpNext').title = `随机下一首 (${first('radioNext')})`;
+    if ($('rtNext')) $('rtNext').title = `随机下一首 (${first('radioNext')})`;
+    if ($('rtOpen')) $('rtOpen').title = `切换电台 (${first('radioStation')})`;
+    if ($('rpToggle')) $('rpToggle').title = `背景音乐开关 (${first('music')})`;
     const hintsEl = $('hints');
     if (hintsEl) {
       const shiftTxt = state.transmission === 'mt'
@@ -847,7 +1033,7 @@
         `<b>${lbl('up')}</b> 油门 <b>${lbl('down')}</b> 刹车 <b>${lbl('lookBack')}</b> 后视镜 &nbsp;` +
         `<b>${lbl('left')}</b><b>${lbl('right')}</b> 转向 &nbsp;${shiftTxt} &nbsp;` +
         `<b>${lbl('drift')}</b> 漂移 &nbsp;<b>${lbl('nitro')}</b> 氮气 &nbsp;<b>鼠标拖动</b> 环绕视角 &nbsp;<b>双击</b> 回正<br>` +
-        `<b>${lbl('item')}</b> 用道具 &nbsp;<b>${lbl('reset')}</b> 复位 &nbsp;<b>${lbl('cam')}</b> 视角 &nbsp;<b>${lbl('mute')}</b> 静音 &nbsp;<b>${lbl('music')}</b> 音乐 &nbsp;<b>${lbl('pause')}</b> 暂停 &nbsp;<b>F11</b> 全屏`;
+        `<b>${lbl('item')}</b> 用道具 &nbsp;<b>${lbl('reset')}</b> 复位 &nbsp;<b>${lbl('cam')}</b> 视角 &nbsp;<b>${lbl('radioStation')}</b><b>${lbl('radioNext')}</b> 换台/切歌 &nbsp;<b>${lbl('mute')}</b> 静音 &nbsp;<b>${lbl('music')}</b> 音乐 &nbsp;<b>${lbl('pause')}</b> 暂停 &nbsp;<b>F11</b> 全屏`;
     }
   }
 
@@ -865,6 +1051,10 @@
     if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
     $('flash').classList.remove('on'); $('pause').classList.add('hidden');
+    if ($('radioToast')) $('radioToast').classList.remove('show');
+    if ($('radioModal')) $('radioModal').classList.add('hidden');
+    radioOpenedFromPause = false;
+    if (Radio) Radio.setPaused(false);
     Audio.silence && Audio.silence();
     if (world.startLights) world.startLights.set(0, false);
     speedLines.draw(0, 0, false);
@@ -954,6 +1144,8 @@
   function setPause(p) {
     if (state.mode !== 'racing' && state.mode !== 'countdown' && state.mode !== 'finished') return;
     state.paused = p; $('pause').classList.toggle('hidden', !p);
+    if (!p && radioOpen()) { $('radioModal').classList.add('hidden'); radioOpenedFromPause = false; }
+    if (Radio) Radio.setPaused(p);
     if (p) {
       clearDrivingKeys();
       mouseCam.down = false; mouseCam.pointerId = -1; document.body.classList.remove('dragging');
@@ -1015,7 +1207,7 @@
     const unlockEvents = ['pointerdown', 'touchstart', 'keydown', 'click'];
     function tryUnlockAudio() {
       Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
-      if (Audio.ctx && Audio.ctx.state === 'running') {
+      if (Audio.ctx && Audio.ctx.state === 'running' && (!Radio || !Radio.needsUnlock())) {
         unlockEvents.forEach((ev) => window.removeEventListener(ev, tryUnlockAudio, true));
       }
     }
@@ -1050,11 +1242,38 @@
         }
         return;
       }
+      if (radioOpen()) {
+        if (e.code === 'Escape') { e.preventDefault(); closeRadioModal(); return; }
+        const rActs = controls ? controls.matchKey(e.code) : [];
+        if (rActs.includes('mute') && !e.repeat) { Audio.toggleMute(); syncAudioUI(); return; }
+        if (rActs.includes('music') && !e.repeat) { Audio.toggleMusic(); syncAudioUI(); return; }
+        if (rActs.includes('radioStation') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.nextStation(1); syncAudioUI(); return; }
+        if (rActs.includes('radioNext') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); return; }
+        return;
+      }
       const ui = activeUiOverlay();
       const acts = controls ? controls.matchKey(e.code) : [];
       if (ui) {
         if (acts.includes('mute') && !e.repeat) { const m = Audio.toggleMute(); syncAudioUI(); showMsg(m ? '已静音' : '声音开启', 'info', 700); return; }
         if (acts.includes('music') && !e.repeat) { const m = Audio.toggleMusic(); syncAudioUI(); showMsg(m ? '音乐开启' : '音乐关闭', 'info', 700); return; }
+        if (acts.includes('radioStation') && !e.repeat && Radio) {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          const st = Radio.nextStation(1);
+          syncAudioUI();
+          if (ui === 'results') showRadioToast();
+          else showMsg(`📻 ${st.name} (${st.en})`, 'info', 1100);
+          return;
+        }
+        if (acts.includes('radioNext') && !e.repeat && Radio) {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          const tr = Radio.next(false);
+          syncAudioUI();
+          if (ui === 'results') showRadioToast();
+          else showMsg(tr ? `⏭ ${tr.title}` : '⏭ 切换合成器旋律', 'info', 1000);
+          return;
+        }
         if (acts.includes('fps') && !e.repeat) { state.showFps = !state.showFps; $('fps').classList.toggle('hidden', !state.showFps); return; }
         if (e.code === 'Escape') {
           if (ui === 'pause') return;                  // Esc 留给浏览器退出全屏,暂停 / 继续只用暂停键
@@ -1156,6 +1375,21 @@
       if (acts.includes('pause') && (state.mode === 'racing' || state.mode === 'countdown' || state.mode === 'finished')) setPause(!state.paused);
       if (acts.includes('mute')) { const m = Audio.toggleMute(); syncAudioUI(); showMsg(m ? '已静音' : '声音开启', 'info', 700); }
       if (acts.includes('music')) { const m = Audio.toggleMusic(); syncAudioUI(); showMsg(m ? '音乐开启' : '音乐关闭', 'info', 700); }
+      if (acts.includes('radioStation') && Radio) {
+        Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+        if (!Audio.musicOn) Audio.setMusic(true);
+        const st = Radio.nextStation(1);
+        syncAudioUI();
+        showRadioToast();
+        if (st.type === 'synth') showMsg(`📻 ${st.name}`, 'info', 900);
+      }
+      if (acts.includes('radioNext') && Radio) {
+        Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+        if (!Audio.musicOn) Audio.setMusic(true);
+        Radio.next(false);
+        syncAudioUI();
+        showRadioToast();
+      }
       if (acts.includes('fps')) { state.showFps = !state.showFps; $('fps').classList.toggle('hidden', !state.showFps); }
     });
     window.addEventListener('keyup', (e) => {
@@ -1291,6 +1525,7 @@
 
     window.addEventListener('blur', () => { clearDrivingKeys(); stopDrag(); });
     document.addEventListener('visibilitychange', () => {
+      if (Radio) Radio.setPageHidden(document.hidden);
       if (document.hidden) { stopDrag(); setPause(true); }
       else if (Audio.ctx && Audio.ctx.state === 'suspended') { Audio.init && Audio.init(); }
     });

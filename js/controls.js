@@ -164,9 +164,11 @@
     cam:       ['KeyC'],
     reset:     ['KeyR'],
     pause:     ['KeyP'],
-    mute:      ['KeyM'],
-    music:     ['KeyN'],
-    fps:       ['KeyF']
+    mute:         ['KeyM'],
+    music:        ['KeyN'],
+    radioStation: ['BracketLeft'],
+    radioNext:    ['BracketRight'],
+    fps:          ['KeyF']
   };
 
   const KB_PRESETS = {
@@ -190,9 +192,11 @@
         cam:       ['KeyC'],
         reset:     ['KeyR'],
         pause:     ['KeyP'],
-        mute:      ['KeyM'],
-        music:     ['KeyN'],
-        fps:       ['KeyF']
+        mute:         ['KeyM'],
+        music:        ['KeyN'],
+        radioStation: ['BracketLeft'],
+        radioNext:    ['BracketRight'],
+        fps:          ['KeyF']
       }
     },
     ijkl: {
@@ -211,9 +215,11 @@
         cam:       ['KeyC'],
         reset:     ['KeyR'],
         pause:     ['KeyP'],
-        mute:      ['KeyM'],
-        music:     ['KeyN'],
-        fps:       ['KeyF']
+        mute:         ['KeyM'],
+        music:        ['KeyN'],
+        radioStation: ['BracketLeft'],
+        radioNext:    ['BracketRight'],
+        fps:          ['KeyF']
       }
     }
   };
@@ -232,9 +238,11 @@
     { action: 'item',      label: '使用道具',          group: '赛场' },
     { action: 'reset',     label: '赛道复位',          group: '赛场' },
     { action: 'pause',     label: '暂停 / 继续',       group: '赛场' },
-    { action: 'mute',      label: '音效静音开关',      group: '系统' },
-    { action: 'music',     label: '背景音乐开关',      group: '系统' },
-    { action: 'fps',       label: '帧率信息开关',      group: '系统' }
+    { action: 'mute',         label: '音效静音开关',      group: '系统' },
+    { action: 'music',        label: '背景音乐开关',      group: '系统' },
+    { action: 'radioStation', label: '切换音乐电台',      group: '系统' },
+    { action: 'radioNext',    label: '电台随机切歌',      group: '系统' },
+    { action: 'fps',          label: '帧率信息开关',      group: '系统' }
   ];
 
   function formatKeyCode(code) {

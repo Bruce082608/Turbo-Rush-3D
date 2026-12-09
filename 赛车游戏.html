@@ -431,7 +431,113 @@
   .rv-row input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 14px var(--font);outline:none}
   .rv-row input::placeholder{color:rgba(255,255,255,.35)}
   #pause .card{padding:26px 34px;border-radius:20px;background:rgba(12,18,34,.8);border:1px solid rgba(255,255,255,.2);text-align:center}
-  #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:12px}
+  #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:8px}
+  .pause-radio-now{font-size:12.5px;color:#9ee8ff;margin-bottom:8px;opacity:.92}
+
+  /* ---------- 音乐电台（悬浮条 / 赛内提示 / 完整频道弹窗） ---------- */
+  .radio-pill-wrap{width:min(1200px,100%);margin:6px auto 0;display:flex;justify-content:flex-end;pointer-events:none;flex-shrink:0}
+  #menu.menu--panel .radio-pill-wrap{display:none}
+  .radio-pill{
+    pointer-events:auto;display:inline-flex;align-items:center;gap:9px;padding:6px 10px 6px 12px;border-radius:14px;max-width:min(450px,100%);
+  }
+  .rad-eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px;width:14px;flex-shrink:0}
+  .rad-eq i{display:block;width:3px;height:4px;border-radius:2px;background:#38d2ff;transition:height .2s}
+  .rad-eq.on i:nth-child(1){animation:eq1 .65s infinite ease-in-out}
+  .rad-eq.on i:nth-child(2){animation:eq2 .52s infinite ease-in-out .12s;background:#ffd23f}
+  .rad-eq.on i:nth-child(3){animation:eq3 .72s infinite ease-in-out .24s;background:#ff8a1f}
+  @keyframes eq1{0%,100%{height:4px}50%{height:14px}}
+  @keyframes eq2{0%,100%{height:12px}50%{height:5px}}
+  @keyframes eq3{0%,100%{height:6px}50%{height:13px}}
+  .rp-meta{min-width:0;display:flex;flex-direction:column;line-height:1.2;cursor:pointer}
+  .rp-st{font-size:10px;letter-spacing:.12em;color:#9ee8ff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-tr{font:600 12.5px/1.25 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
+  .rp-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .rp-btn{
+    width:27px;height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+    color:#eef5ff;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .14s;
+  }
+  .rp-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.36)}
+  .rp-btn.off{opacity:.55}
+
+  #radioToast{
+    position:absolute;left:18px;bottom:18px;z-index:16;max-width:min(325px,42vw);
+    padding:9px 12px;display:flex;align-items:center;gap:10px;
+    pointer-events:none;opacity:0;transform:translateY(14px);
+    transition:opacity .24s ease,transform .24s ease;
+    border-left:4px solid var(--accent2);
+  }
+  #radioToast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+  .rt-meta{min-width:0;flex:1}
+  .rt-st{font-size:10px;letter-spacing:.14em;color:#9ee8ff;text-transform:uppercase}
+  .rt-title{font:700 13.5px/1.2 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .rt-artist{font-size:11.5px;color:rgba(215,232,255,.76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rt-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  #hud.results-open #radioToast{max-width:210px}
+
+  #radioModal{z-index:33;background:rgba(4,8,16,.56)}
+  #radioModal .card{
+    width:min(780px,95vw);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:20px 24px;border-radius:22px;background:rgba(12,18,34,.92);border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);scrollbar-width:thin;
+  }
+  .rad-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .rad-head h2{margin:0;font:italic 900 24px/1.15 var(--num);letter-spacing:.05em;color:#ffd23f}
+  .rad-head small{display:block;margin-top:4px;font-size:12px;color:rgba(215,232,255,.72)}
+  .rad-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rad-now{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:12px 16px;border-radius:15px;background:linear-gradient(135deg,rgba(24,198,255,.13),rgba(255,138,31,.11));
+    border:1px solid rgba(255,255,255,.16);margin-bottom:14px;
+  }
+  .rad-now-left{display:flex;align-items:center;gap:12px;min-width:200px;flex:1}
+  .rad-now-meta{min-width:0;flex:1}
+  .rad-now-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rad-pill-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(24,198,255,.22);border:1px solid rgba(56,210,255,.48);color:#9ee8ff}
+  .rad-status{font-size:11px;color:rgba(220,235,255,.74)}
+  #radNowTitle{font:700 18px/1.25 var(--font);color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #radNowArtist{font-size:12.5px;color:rgba(220,235,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-now-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rad-trans{display:flex;align-items:center;gap:6px}
+  .rad-trans button{
+    min-width:36px;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.09);color:#fff;font:700 14px var(--font);cursor:pointer;transition:all .14s;
+  }
+  .rad-trans button:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42)}
+  .rad-trans button.pri{background:linear-gradient(180deg,#ffc15f,#ff7a1f);border-color:#ffd9a8;color:#2a1200}
+  .rad-vol{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(225,240,255,.85)}
+  .rad-vol input[type=range]{width:96px;accent-color:#ff8a1f;cursor:pointer}
+  .rad-vol b{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd59a}
+  .rad-sec-lbl{font-size:11px;letter-spacing:.22em;opacity:.68;margin:0 0 8px;font-weight:600;text-transform:uppercase}
+  .rad-stations{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .rad-st-card{
+    display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 10px;border-radius:12px;
+    border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;text-align:left;cursor:pointer;transition:all .15s;
+  }
+  .rad-st-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.36)}
+  .rad-st-card.sel{border-color:#ffb35a;background:rgba(255,138,31,.18);box-shadow:0 0 0 1px rgba(255,138,31,.75)}
+  .rad-st-card .ico{font-size:18px;line-height:1}
+  .rad-st-card b{font:700 13.5px/1.2 var(--font);margin-top:2px}
+  .rad-st-card small{font-size:10px;letter-spacing:.1em;opacity:.64}
+  .rad-st-card em{font-style:normal;font-size:10.5px;color:#9ee8ff;margin-top:2px;line-height:1.25}
+  .rad-tracks{
+    max-height:215px;overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.24);
+    padding:4px;scrollbar-width:thin;touch-action:pan-y;overscroll-behavior:contain;
+  }
+  .rad-trk{
+    width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:none;border-radius:8px;
+    background:transparent;color:#e8f2ff;text-align:left;cursor:pointer;font:400 13px var(--font);transition:background .12s;
+  }
+  .rad-trk:hover{background:rgba(255,255,255,.08)}
+  .rad-trk.playing{background:rgba(24,198,255,.2);color:#fff;font-weight:600}
+  .rad-trk i{font-style:normal;width:22px;text-align:center;font-size:12px;opacity:.65;flex-shrink:0}
+  .rad-trk.playing i{color:#ffd23f;opacity:1}
+  .rad-trk .tmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .rad-trk .ttitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-trk .tart{font-size:11.5px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-trk .tgen{font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#b7dcff;flex-shrink:0}
+  .rad-empty{padding:20px;text-align:center;font-size:13px;color:rgba(220,235,255,.72);line-height:1.6}
+  .rad-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .rad-credit{font-size:11.5px;color:rgba(215,232,255,.62)}
   #loading{background:linear-gradient(180deg,#14233f,#0a1224);z-index:50;flex-direction:column;gap:18px}
   #loading .bar{width:280px;height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
   #loading .bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#ff8a1f,#ffd23f);animation:load 1.1s infinite ease-in-out}
@@ -716,6 +822,12 @@
     #hud.results-open #specTag{left:27%;bottom:calc(8px + var(--sab));transform:translateX(-50%);padding:4px 8px}
     #hud.results-open #speedo{left:27%;bottom:calc(62px + var(--sab))}
     #hud.results-open #timebox{left:27%;transform:translateX(-50%)}
+    .radio-pill-wrap{display:none}
+    .rad-stations{grid-template-columns:repeat(3,1fr)}
+    #radioToast{left:50%;bottom:auto;top:calc(64px + var(--sat));transform:translate(-50%,-10px);width:max-content;max-width:min(280px,72vw);padding:5px 10px;pointer-events:none!important}
+    #radioToast.show{transform:translate(-50%,0)}
+    #hud.elim #radioToast,#hud.qual #radioToast{top:calc(112px + var(--sat))}
+    #radioToast .rt-btns{display:none}
     #count{font-size:96px}#msg{font-size:26px;top:30%}#wrong{font-size:34px}
     #rearTag{top:calc(64px + var(--sat));font-size:11px;padding:3px 10px}
   }
@@ -779,6 +891,12 @@
     #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:13px}
     #hud.results-open #specTag{left:50%;bottom:auto;top:calc(124px + var(--sat));transform:translateX(-50%);max-width:92vw}
     #hud.results-open #speedo{display:none}
+    .radio-pill-wrap{display:none}
+    .rad-stations{grid-template-columns:repeat(2,1fr)}
+    #radioToast{left:50%;bottom:auto;top:calc(120px + var(--sat));transform:translate(-50%,-10px);width:max-content;max-width:min(260px,68vw);padding:5px 10px;pointer-events:none!important}
+    #radioToast.show{transform:translate(-50%,0)}
+    #hud.elim #radioToast,#hud.qual #radioToast{top:calc(174px + var(--sat))}
+    #radioToast .rt-btns{display:none}
     #count{font-size:108px}#msg{font-size:28px;top:30%}#wrong{font-size:38px}
   }
 </style>
@@ -811,6 +929,18 @@
     <div id="nitrobox" class="panel"><div class="top"><b>氮气 NITRO</b><span id="nHint">漂移充能 · [Shift] 喷射</span></div><div id="nbar"><div id="nfill"></div></div></div>
     <div id="driftbox"><div class="t">漂移 DRIFT</div><div id="driftTime">0.0s</div><div id="driftbar"><div id="driftfill"></div></div></div>
     <div id="msg"></div>
+    <div id="radioToast" class="panel" aria-live="polite">
+      <div id="rtEq" class="rad-eq"><i></i><i></i><i></i></div>
+      <div class="rt-meta">
+        <div class="rt-st" id="rtStation">ALL MIX FM</div>
+        <div class="rt-title" id="rtTitle">On &amp; On</div>
+        <div class="rt-artist" id="rtArtist">Cartoon, Jéja</div>
+      </div>
+      <div class="rt-btns">
+        <button id="rtNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+        <button id="rtOpen" class="rp-btn" type="button" title="切换电台 ([)">📻</button>
+      </div>
+    </div>
     <div id="rearTag" class="panel">◀ 后视镜视角 ▶</div>
     <div id="wrong" class="hidden">逆行!</div>
     <div id="count"></div>
@@ -832,10 +962,25 @@
       <div class="m-utils">
         <button id="menuControlsBtn" class="m-icon-btn" type="button" title="自定义触控与按键布局">🎮 键位</button>
         <button id="menuMuteBtn" class="m-icon-btn" type="button" title="音效开关 (M)">🔊 音效</button>
-        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="背景音乐开关 (N)">🎵 音乐</button>
+        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="打开极速音乐电台 · [ 换台 / ] 切歌 / N 开关">📻 电台</button>
         <button id="menuFsBtn" class="m-icon-btn" type="button" title="切换全屏 (F11 / Alt+Enter)">⛶ 全屏游戏</button>
       </div>
     </header>
+    <div class="radio-pill-wrap">
+      <div id="radioPill" class="radio-pill m-glass m-ui-block">
+        <div id="rpEq" class="rad-eq"><i></i><i></i><i></i></div>
+        <div id="rpMetaBtn" class="rp-meta" title="点击展开电台频道与歌单">
+          <span class="rp-st" id="rpStation">📻 全频混播 · ALL MIX FM</span>
+          <span class="rp-tr" id="rpTrack">准备播放英文热曲…</span>
+        </div>
+        <div class="rp-btns">
+          <button id="rpPrev" class="rp-btn" type="button" title="上一首">⏮</button>
+          <button id="rpNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+          <button id="rpOpen" class="rp-btn" type="button" title="选择电台与歌曲">📻</button>
+          <button id="rpToggle" class="rp-btn" type="button" title="背景音乐开关 (N)">🔊</button>
+        </div>
+      </div>
+    </div>
 
     <main class="m-stage">
       <!-- 1. 主页：极简聚焦车辆与场景，底部悬浮坞 -->
@@ -1052,7 +1197,7 @@
               <table class="keys"><tbody id="kbBindTable"></tbody></table>
               <div class="kb-static-note">
                 <kbd>鼠标拖动</kbd> / <kbd>滚轮</kbd> 环绕缩放（<kbd>双击</kbd>回正） · 触屏车库支持单指旋转与双指缩放<br>
-                全部驾驶与系统快捷键均可在上方自定义 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
+                全部驾驶与系统快捷键均可在上方自定义 · <kbd>[</kbd> 换电台 · <kbd>]</kbd> 切歌 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
               </div>
             </div>
             <div class="guide-box">
@@ -1061,6 +1206,7 @@
                 <div class="tip-card"><b>拉力序列式手动挡 (MT)</b>采用真实 WRC 序列顺序 <kbd>R</kbd>-<kbd>N</kbd>-<kbd>1</kbd>…<kbd>6</kbd>：<kbd>←</kbd> 退档、<kbd>→</kbd> 升档，松油退档可触发引擎制动；减速后退入 <kbd>R</kbd> 挡踩 <kbd>W</kbd> 即可倒车。</div>
                 <div class="tip-card"><b>漂移集气与出弯喷射</b>入弯前略松油门，按住 <kbd>Space</kbd> 并向弯内打方向；漂移越久氮气充能越多，松开漂移键还会触发出弯小喷加速。</div>
                 <div class="tip-card"><b>赛场道具与淘汰/晋级赛</b>撞击彩色问号箱随机获得道具；淘汰赛中倒计时归零垫底出局；晋级赛（16进8→8进4→4进2→1v1决出冠军）每场仅前一半晋级下一轮。</div>
+                <div class="tip-card"><b>极速英文音乐电台 (5 个频道 · 22 首英文热曲)</b>支持全频混播、Pulse FM、Nitro DnB、Drift Arena 与离线合成器，赛中按 <kbd>[</kbd> 换台、<kbd>]</kbd> 随机切歌，断网自动切换内置合成器。</div>
               </div>
               <div class="sub" style="margin-top:12px">进入游戏自动启用音效 · 建议使用 Chrome / Edge 打开</div>
             </div>
@@ -1100,7 +1246,49 @@
     <div class="kb-hint">Tab / Enter 下一位 · Esc 关闭</div>
   </div></div>
 
-  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续</div></div></div>
+  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · ] 切歌</div></div></div>
+
+  <div id="radioModal" class="overlay hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="radioModalTitle">
+    <div class="rad-head">
+      <div>
+        <h2 id="radioModalTitle">📻 极速电台 · TURBO RADIO</h2>
+        <small>精选 22 首免费英文高能赛车曲目 · 随机混播 · 按 [ 换台 / ] 切歌</small>
+      </div>
+      <div class="rad-head-tools">
+        <button id="radShuffleToggle" class="m-btn-sec" type="button">🔀 随机播放：开</button>
+        <button id="radMusicToggle" class="m-btn-sec" type="button">🔊 音乐：开</button>
+      </div>
+    </div>
+    <div class="rad-now">
+      <div class="rad-now-left">
+        <div id="radEq" class="rad-eq"><i></i><i></i><i></i></div>
+        <div class="rad-now-meta">
+          <div class="rad-now-top">
+            <span id="radNowStation" class="rad-pill-badge">ALL MIX FM</span>
+            <span id="radNowStatus" class="rad-status">等待播放</span>
+          </div>
+          <div id="radNowTitle">On &amp; On</div>
+          <div id="radNowArtist">Cartoon, Jéja (feat. Daniel Levi)</div>
+        </div>
+      </div>
+      <div class="rad-now-ctrl">
+        <div class="rad-trans">
+          <button id="radPrevBtn" type="button" title="上一首">⏮</button>
+          <button id="radPlayBtn" class="pri" type="button" title="开启 / 关闭音乐 (N)">⏸</button>
+          <button id="radNextBtn" type="button" title="随机下一首 (])">⏭</button>
+        </div>
+        <label class="rad-vol"><span>音量</span><input id="radVol" type="range" min="0" max="100" value="48"><b id="radVolVal">48%</b></label>
+      </div>
+    </div>
+    <div class="rad-sec-lbl">电台频道 STATIONS</div>
+    <div id="radStations" class="rad-stations"></div>
+    <div class="rad-sec-lbl" id="radTrackHead">当前歌单 TRACKLIST</div>
+    <div id="radTracks" class="rad-tracks"></div>
+    <div class="rad-foot">
+      <div class="rad-credit">曲库来源：NoCopyrightSounds (NCS) 免费正版英文曲库 · 断网自动切换内置合成器电台</div>
+      <button id="radDoneBtn" class="m-btn-pri" type="button">完成</button>
+    </div>
+  </div></div>
 
   <div id="touch" class="hidden">
     <button id="tLeft" class="tbtn" type="button" data-btn="left"><span class="tb-ico">◀</span><span class="tb-lbl">左转</span></button>
@@ -8561,7 +8749,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const A = { cabin: 0, cabinT: 0, ctx: null, muted: false, musicOn: true, ready: false, rpm: 1100, gear: 0 };
   let master, comp, sfx, music, engBus, noiseBuf, skid = {}, wind = {}, nitroN = {}, E = null, waveA = null, waveB = null;
-  let musicTimer = null, nextStep = 0, step = 0, bpm = 138;
+  let musicTimer = null, nextStep = 0, step = 0, bpm = 138, synthVol = 0.48;
 
   /* ---------------- 采样音频解码与无缝循环处理 ---------------- */
   function b64ToArrayBuffer(b64) {
@@ -8724,7 +8912,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (A.ctx.state === 'suspended') {
         try { Promise.resolve(A.ctx.resume()).catch(() => {}); } catch (_) { /* ignore */ }
       }
-      if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+      if (A.ready && A.musicOn) A.startMusic();
       return;
     }
     const AC = root.AudioContext || root.webkitAudioContext;
@@ -8734,7 +8922,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (A.ctx !== ctx) return;
       if (ctx.state === 'running') {
         nextStep = Math.max(nextStep, ctx.currentTime + 0.05);
-        if (A.ready && A.musicOn && !musicTimer) A.startMusic();
+        if (A.ready && A.musicOn) A.startMusic();
       }
     });
     if (ctx.state === 'suspended') {
@@ -8748,7 +8936,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const post = ctx.createGain(); post.gain.value = 0.9;
     master.connect(comp); comp.connect(post); post.connect(soft); soft.connect(ctx.destination);
     sfx = ctx.createGain(); sfx.gain.value = 0.9; sfx.connect(master);
-    music = ctx.createGain(); music.gain.value = A.musicOn ? 0.16 : 0; music.connect(master);
+    music = ctx.createGain(); music.gain.value = (A.musicOn && !(root.G && root.G.Radio)) ? 0.34 * synthVol : 0; music.connect(master);
     noiseBuf = noiseBuffer(ctx);
 
     /* ---- 发动机总线:干声 + 轻微空间感(短反馈延迟) ---- */
@@ -8869,9 +9057,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const ng = ctx.createGain(); ng.gain.value = 0; nn.connect(nf).connect(nlp).connect(ng).connect(sfx); nn.start();
     nitroN = { ng, nf };
     A.ready = true;
-    if (A.musicOn && A.ctx.state === 'running') A.startMusic();
+    if (A.musicOn && (A.ctx.state === 'running' || (root.G && root.G.Radio))) A.startMusic();
   };
-  A.unlock = function () { A.init(); };
+  A.unlock = function () { A.init(); if (root.G && root.G.Radio) root.G.Radio.unlock(); };
 
   /* ---------------- 爆鸣 / 挂档声 ---------------- */
   /** 排气“噼啪”:带通噪声 + 低频一击 + 高频脆响 */
@@ -9154,13 +9342,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   A.setMuted = function (m) {
     A.muted = m;
     if (A.ready) master.gain.setTargetAtTime(m ? 0 : 0.8, A.ctx.currentTime, 0.05);
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
   };
   A.toggleMute = function () { A.setMuted(!A.muted); return A.muted; };
   A.setMusic = function (on) {
     A.musicOn = on;
-    if (!A.ready) return;
-    music.gain.setTargetAtTime(on ? 0.16 : 0, A.ctx.currentTime, 0.1);
-    if (on && !musicTimer) A.startMusic();
+    if (A.ready) {
+      if (musicTimer) music.gain.setTargetAtTime(on ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.1);
+      else if (!on) music.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08);
+    }
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
+    else if (on && A.ready && !musicTimer) A.startMusic();
   };
   A.toggleMusic = function () { A.setMusic(!A.musicOn); return A.musicOn; };
 
@@ -9192,8 +9384,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     mnote(mtof(ch[arp] + 12), t, sixteenth * 0.9, 'square', 0.085, 2600);
     if (pos === 0) for (const n of ch) mnote(mtof(n), t, sixteenth * 15, 'triangle', 0.07, 1200);
   }
-  A.startMusic = function () {
-    if (!A.ready || musicTimer) return;
+  A.setSynthVolume = function (v) {
+    synthVol = clamp(v, 0, 1);
+    if (A.ready && music && musicTimer) {
+      music.gain.setTargetAtTime(A.musicOn ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.08);
+    }
+  };
+  A.startSynthMusic = function () {
+    if (!A.ready) return;
+    if (music) music.gain.setTargetAtTime(A.musicOn ? 0.34 * synthVol : 0, A.ctx.currentTime, 0.1);
+    if (musicTimer) return;
     nextStep = A.ctx.currentTime + 0.1; step = 0;
     musicTimer = setInterval(() => {
       const ctx = A.ctx;
@@ -9203,10 +9403,616 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       while (nextStep < ctx.currentTime + 0.35) { scheduleStep(step, nextStep); step++; nextStep += sixteenth; }
     }, 100);
   };
-  A.stopMusic = function () { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } };
+  A.stopSynthMusic = function () {
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    if (A.ready && music) music.gain.setTargetAtTime(0, A.ctx.currentTime, 0.08);
+  };
+  A.startMusic = function () {
+    if (root.G && root.G.Radio) {
+      root.G.Radio.ensurePlaying();
+      return;
+    }
+    A.startSynthMusic();
+  };
+  A.stopMusic = function () {
+    A.stopSynthMusic();
+    if (root.G && root.G.Radio) root.G.Radio.syncAudioState();
+  };
 
   A._GB = GB; A._gearStep = gearStep; A._newBox = newBox; A.TOP = TOP; A.IDLE = IDLE; A.REDLINE = REDLINE;
   G.Audio = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>/* js/radio.js */
+/* ============================================================
+ *  极速音乐电台 (Turbo Radio)
+ *  - 收录 22 首 NoCopyrightSounds (NCS) 免费正版英文赛车热曲
+ *  - 支持 5 个电台频道、洗牌随机播放、上一首/下一首、音量调节
+ *  - 自动处理浏览器首次交互音频解锁，断网/加载失败 3 次自动切换内置合成器
+ * ============================================================ */
+(function (root) {
+  'use strict';
+  const G = root.G = root.G || {};
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const STORAGE_KEY = 'turborush_radio_v1';
+  const LOAD_TIMEOUT_MS = 12000;
+  const MAX_HISTORY = 20;
+
+  const STATIONS = [
+    { id: 'all',   name: '全频混播', en: 'ALL MIX FM',  icon: '📻', tag: '22首英文热单随机',     color: '#ff9a2e', type: 'stream' },
+    { id: 'pulse', name: '极速人声', en: 'PULSE FM',    icon: '⚡', tag: '活力电音人声',         color: '#18c6ff', type: 'stream' },
+    { id: 'dnb',   name: '氮气冲刺', en: 'NITRO DNB',   icon: '🔥', tag: '170+ BPM 鼓打贝斯',    color: '#ff5252', type: 'stream' },
+    { id: 'drift', name: '暗夜狂飙', en: 'DRIFT ARENA', icon: '🎸', tag: '暗黑重拍 / 漂移燃曲',  color: '#c084fc', type: 'stream' },
+    { id: 'synth', name: '复古合成', en: 'SYNTH FM',    icon: '🎹', tag: '内置离线合成器',       color: '#34d399', type: 'synth' }
+  ];
+
+  const TRACKS = [
+    // Pulse FM (8 tracks)
+    { id: 'onandon',       title: 'On & On',             artist: 'Cartoon, Jéja (feat. Daniel Levi)',                    genre: 'Future Bass',       station: 'pulse', url: 'https://audio.ncs.io/onandon/original-a5ee15a1.mp3' },
+    { id: 'heroestonight', title: 'Heroes Tonight',      artist: 'Janji (feat. Johnning)',                               genre: 'Progressive House', station: 'pulse', url: 'https://audio.ncs.io/ht/original-b3d52bae.mp3' },
+    { id: 'makememove',    title: 'Make Me Move',        artist: 'Culture Code (feat. KARRA)',                           genre: 'Future Bass',       station: 'pulse', url: 'https://audio.ncs.io/makememove/original-a26188f8.mp3' },
+    { id: 'lightitup',     title: 'Light It Up',         artist: 'Robin Hustin, TobiMorrow (feat. Jex)',                 genre: 'Future Bounce',     station: 'pulse', url: 'https://audio.ncs.io/lightitup/original-0f28d409.mp3' },
+    { id: 'wherewestarted',title: 'Where We Started',    artist: 'Lost Sky (feat. Jex)',                                 genre: 'Melodic Trap',      station: 'pulse', url: 'https://audio.ncs.io/wherewestarted/original-fb5b3093.mp3' },
+    { id: 'electric',      title: 'Electric',            artist: 'Vaance, Deerock (feat. Robbie Rosen)',                 genre: 'Electronic Pop',    station: 'pulse', url: 'https://audio.ncs.io/electric/original-d2a283b8.mp3' },
+    { id: 'wildfire',      title: 'WILDFIRE',            artist: 'Jim Yosef, Sara Skinner',                              genre: 'Electro House',     station: 'pulse', url: 'https://audio.ncs.io/wildfire/original-c9f68b33.mp3' },
+    { id: 'firefly2',      title: 'Firefly pt. II',      artist: 'Jim Yosef (feat. STARLYTE)',                           genre: 'Melodic EDM',       station: 'pulse', url: 'https://audio.ncs.io/fireflypt2/original-dce7c47d.mp3' },
+
+    // Nitro DnB (6 tracks)
+    { id: 'whywelose',     title: 'Why We Lose',         artist: 'Cartoon, Jéja (feat. Coleman Trapp)',                  genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/whywelose/original-c74297e4.mp3' },
+    { id: 'overdrive',     title: 'Overdrive',           artist: 'Millbrook (feat. Ellerslie)',                          genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/overdrive/original-36669436.mp3' },
+    { id: 'colorblind',    title: 'Colorblind',          artist: 'Netrum, Halvorsen',                                    genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/colorblind/original-56e049c7.mp3' },
+    { id: 'phoenix',       title: 'Phoenix',             artist: 'Netrum, Halvorsen',                                    genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/phoenix/original-f04aaedf.mp3' },
+    { id: 'runaway',       title: 'Runaway',             artist: 'Halcyon (feat. Valentina Franco)',                     genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/runaway/original-e14e4788.mp3' },
+    { id: 'renegade',      title: 'Renegade',            artist: '3rd Prototype (feat. Harley Bird & Valentina Franco)', genre: 'Drum & Bass',       station: 'dnb',   url: 'https://audio.ncs.io/renegade/original-870d113b.mp3' },
+
+    // Drift Arena (8 tracks)
+    { id: 'royalty',       title: 'Royalty',             artist: 'Egzod, Maestro Chives, Neoni',                         genre: 'Dark Trap',         station: 'drift', url: 'https://audio.ncs.io/royalty/original-34b6a41e.mp3' },
+    { id: 'fearless2',     title: 'Fearless Pt. II',     artist: 'Lost Sky (feat. Chris Linton)',                        genre: 'Trap / Bass',       station: 'drift', url: 'https://audio.ncs.io/fearless2/original-483d6c60.mp3' },
+    { id: 'mortals',       title: 'Mortals',             artist: 'Warriyo (feat. Laura Brehm)',                          genre: 'Future Trap',       station: 'drift', url: 'https://audio.ncs.io/mortals/original-1bcab384.mp3' },
+    { id: 'superhero',     title: 'Superhero',           artist: 'Unknown Brain (feat. Chris Linton)',                   genre: 'Trap / Bass',       station: 'drift', url: 'https://audio.ncs.io/superhero/original-7a2cc4c8.mp3' },
+    { id: 'livealie',      title: 'Live A Lie',          artist: 'Rival, Egzod (feat. Andreas Stone)',                   genre: 'Electronic Rock',   station: 'drift', url: 'https://audio.ncs.io/livealie/original-90d7fe21.mp3' },
+    { id: 'wtwb',          title: 'Watch The World Burn',artist: 'Paul Flint (feat. Chris Linton)',                      genre: 'Heavy Bass',        station: 'drift', url: 'https://audio.ncs.io/wtwb/original-ce41038b.mp3' },
+    { id: 'warriors',      title: 'Warriors',            artist: 'Asketa & Natan Chaim, Requenze, M.I.M.E',              genre: 'Bass Anthem',       station: 'drift', url: 'https://audio.ncs.io/warriors/original-e985876a.mp3' },
+    { id: 'burnitdown',    title: 'Burn It Down',        artist: 'Robin Hustin, Jessica Chertock',                       genre: 'Electro Bass',      station: 'drift', url: 'https://audio.ncs.io/burnitdown/original-03159a75.mp3' }
+  ];
+
+  let prefs = { stationId: 'all', volume: 0.48, shuffle: true };
+  let el = null;
+  let initialized = false;
+  let queue = [];
+  let seqIdx = -1;
+  let history = [];
+  let currentTrack = null;
+  let status = 'idle'; // idle | loading | playing | waiting | synth | offline | off
+  let pendingUnlock = false;
+  let failStreak = 0;
+  let fallbackSynth = false;
+  let paused = false;
+  let pageHidden = false;
+  let loadTimer = null;
+  let loadToken = 0;
+  const listeners = new Set();
+
+  function loadPrefs() {
+    try {
+      const raw = JSON.parse(root.localStorage ? root.localStorage.getItem(STORAGE_KEY) || 'null' : 'null');
+      if (!raw || typeof raw !== 'object') return;
+      if (typeof raw.stationId === 'string' && STATIONS.some(s => s.id === raw.stationId)) {
+        prefs.stationId = raw.stationId;
+      }
+      if (typeof raw.volume === 'number' && isFinite(raw.volume)) {
+        prefs.volume = clamp(raw.volume, 0, 1);
+      }
+      if (typeof raw.shuffle === 'boolean') {
+        prefs.shuffle = raw.shuffle;
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  function savePrefs() {
+    try {
+      if (root.localStorage) root.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch (_) { /* ignore */ }
+  }
+
+  function isMusicEnabled() {
+    const A = G.Audio;
+    return A ? Boolean(A.musicOn && !A.muted) : true;
+  }
+
+  function getStation(id) {
+    const targetId = id || prefs.stationId;
+    return STATIONS.find(s => s.id === targetId) || STATIONS[0];
+  }
+
+  function getStationTracks(stationId) {
+    const st = getStation(stationId);
+    if (st.type === 'synth') return [];
+    if (st.id === 'all') return TRACKS.slice();
+    return TRACKS.filter(t => t.station === st.id);
+  }
+
+  function clearLoadTimer() {
+    if (loadTimer) {
+      clearTimeout(loadTimer);
+      loadTimer = null;
+    }
+  }
+
+  function emit(opts) {
+    const snap = R.getState();
+    for (const cb of listeners) {
+      try { cb(snap, opts || {}); } catch (_) { /* ignore */ }
+    }
+  }
+
+  function updateMediaSession() {
+    try {
+      const nav = root.navigator;
+      if (!nav || !('mediaSession' in nav)) return;
+      const ms = nav.mediaSession;
+      if (currentTrack && typeof root.MediaMetadata === 'function') {
+        ms.metadata = new root.MediaMetadata({
+          title: currentTrack.title,
+          artist: currentTrack.artist,
+          album: 'Turbo Rush · ' + getStation().en
+        });
+      }
+      if (typeof ms.setActionHandler === 'function') {
+        ms.setActionHandler('previoustrack', () => R.prev());
+        ms.setActionHandler('nexttrack', () => R.next(false));
+      }
+    } catch (_) { /* ignore */ }
+  }
+
+  function applyVolume() {
+    const active = isMusicEnabled();
+    const eff = active ? clamp(prefs.volume * (paused ? 0.55 : 1), 0, 1) : 0;
+    if (el) {
+      try { el.volume = eff; } catch (_) { /* ignore */ }
+    }
+    if (G.Audio && G.Audio.setSynthVolume) {
+      G.Audio.setSynthVolume(clamp(prefs.volume * (paused ? 0.55 : 1), 0, 1));
+    }
+  }
+
+  function refillQueue(avoidId) {
+    const list = getStationTracks(prefs.stationId).slice();
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+    }
+    if (avoidId && list.length > 1 && list[0].id === avoidId) {
+      const swapIdx = 1 + Math.floor(Math.random() * (list.length - 1));
+      const tmp = list[0]; list[0] = list[swapIdx]; list[swapIdx] = tmp;
+    }
+    queue = list;
+  }
+
+  function pickNextTrack() {
+    const list = getStationTracks(prefs.stationId);
+    if (!list.length) return null;
+    if (prefs.shuffle) {
+      const avoidId = currentTrack ? currentTrack.id : null;
+      if (!queue.length) refillQueue(avoidId);
+      let next = queue.shift();
+      if (avoidId && list.length > 1 && next && next.id === avoidId) {
+        if (!queue.length) refillQueue(avoidId);
+        next = queue.shift();
+      }
+      return next || list[0];
+    }
+    seqIdx = (seqIdx + 1) % list.length;
+    return list[seqIdx];
+  }
+
+  function pushHistory(track) {
+    if (!track) return;
+    if (history.length && history[history.length - 1].id === track.id) return;
+    history.push(track);
+    if (history.length > MAX_HISTORY) history.shift();
+  }
+
+  function stopStreamElement() {
+    clearLoadTimer();
+    loadToken++;
+    if (el) {
+      try { el.pause(); } catch (_) { /* ignore */ }
+    }
+  }
+
+  function activateSynth(asFallback) {
+    stopStreamElement();
+    fallbackSynth = Boolean(asFallback);
+    pendingUnlock = false;
+    if (!asFallback) currentTrack = null;
+    applyVolume();
+    if (!isMusicEnabled() || pageHidden) {
+      if (G.Audio && G.Audio.stopSynthMusic) G.Audio.stopSynthMusic();
+      status = isMusicEnabled() ? (asFallback ? 'offline' : 'synth') : 'off';
+      emit({ toast: false });
+      return;
+    }
+    status = asFallback ? 'offline' : 'synth';
+    if (G.Audio && G.Audio.startSynthMusic) G.Audio.startSynthMusic();
+    emit({ toast: !asFallback });
+  }
+
+  function handleLoadError(token) {
+    if (token !== loadToken) return;
+    clearLoadTimer();
+    if (getStation().type !== 'stream' || !isMusicEnabled()) return;
+    failStreak++;
+    if (failStreak < 3) {
+      R.next(true);
+    } else {
+      activateSynth(true);
+    }
+  }
+
+  function loadAndPlay(track, opts) {
+    if (!track) return;
+    opts = opts || {};
+    const token = ++loadToken;
+    clearLoadTimer();
+    fallbackSynth = false;
+    if (G.Audio && G.Audio.stopSynthMusic) G.Audio.stopSynthMusic();
+
+    if (!opts.fromHistory && currentTrack && currentTrack.id !== track.id) {
+      pushHistory(currentTrack);
+    }
+    currentTrack = track;
+
+    const list = getStationTracks(prefs.stationId);
+    const idx = list.findIndex(t => t.id === track.id);
+    if (idx >= 0) seqIdx = idx;
+
+    if (!el) {
+      activateSynth(true);
+      return;
+    }
+
+    if (!isMusicEnabled() || pageHidden) {
+      try { el.pause(); } catch (_) { /* ignore */ }
+      if (el.src !== track.url) el.src = track.url;
+      status = isMusicEnabled() ? 'waiting' : 'off';
+      applyVolume();
+      emit({ toast: false });
+      return;
+    }
+
+    status = 'loading';
+    pendingUnlock = false;
+    applyVolume();
+    if (el.src !== track.url) {
+      el.src = track.url;
+    } else {
+      try { el.currentTime = 0; } catch (_) { /* ignore */ }
+    }
+    emit({ toast: Boolean(opts.toast) });
+
+    loadTimer = setTimeout(() => handleLoadError(token), LOAD_TIMEOUT_MS);
+
+    try {
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          if (token !== loadToken) return;
+          if (err && err.name === 'NotAllowedError') {
+            clearLoadTimer();
+            pendingUnlock = true;
+            status = 'waiting';
+            emit({ toast: false });
+          } else if (err && err.name === 'AbortError') {
+            // Skipped or superseded by another load
+          } else {
+            handleLoadError(token);
+          }
+        });
+      }
+    } catch (err) {
+      if (err && err.name === 'NotAllowedError') {
+        clearLoadTimer();
+        pendingUnlock = true;
+        status = 'waiting';
+        emit({ toast: false });
+      } else {
+        handleLoadError(token);
+      }
+    }
+  }
+
+  function createAudioElement() {
+    if (el || typeof root.Audio !== 'function') return;
+    // IMPORTANT: Never set crossOrigin on <audio> or attach MediaElementSource;
+    // audio.ncs.io streams cleanly as a plain HTML5 <audio> element without CORS headers.
+    const audio = new root.Audio();
+    audio.preload = 'auto';
+    audio.loop = false;
+    applyVolume();
+
+    audio.addEventListener('canplay', () => {
+      clearLoadTimer();
+    });
+    audio.addEventListener('playing', () => {
+      clearLoadTimer();
+      failStreak = 0;
+      fallbackSynth = false;
+      pendingUnlock = false;
+      if (G.Audio && G.Audio.stopSynthMusic) G.Audio.stopSynthMusic();
+      status = 'playing';
+      updateMediaSession();
+      emit({ toast: true });
+    });
+    audio.addEventListener('ended', () => {
+      R.next(true);
+    });
+    audio.addEventListener('error', () => {
+      handleLoadError(loadToken);
+    });
+    el = audio;
+  }
+
+  const R = {
+    STATIONS,
+    TRACKS,
+
+    init() {
+      if (initialized) return;
+      initialized = true;
+      loadPrefs();
+      createAudioElement();
+      refillQueue(null);
+      if (getStation().type === 'stream') {
+        const list = getStationTracks(prefs.stationId);
+        if (list.length) {
+          currentTrack = pickNextTrack();
+        }
+      }
+      applyVolume();
+      emit({ toast: false });
+    },
+
+    ensurePlaying() {
+      if (!initialized) R.init();
+      applyVolume();
+      if (!isMusicEnabled() || pageHidden) {
+        if (!isMusicEnabled()) status = 'off';
+        emit({ toast: false });
+        return;
+      }
+      const st = getStation();
+      if (st.type === 'synth') {
+        activateSynth(false);
+        return;
+      }
+      if (fallbackSynth) {
+        activateSynth(true);
+        return;
+      }
+      if (el && currentTrack && !el.paused && el.src === currentTrack.url && status === 'playing') {
+        return;
+      }
+      if (!currentTrack) currentTrack = pickNextTrack();
+      if (currentTrack) loadAndPlay(currentTrack, { toast: false });
+      else activateSynth(true);
+    },
+
+    unlock() {
+      if (!initialized) R.init();
+      if (!isMusicEnabled() || pageHidden) return;
+      const st = getStation();
+      if (st.type === 'synth' || fallbackSynth) {
+        if (G.Audio && G.Audio.startSynthMusic) G.Audio.startSynthMusic();
+        return;
+      }
+      if (pendingUnlock || !el || el.paused || status === 'waiting' || status === 'idle') {
+        if (!currentTrack) currentTrack = pickNextTrack();
+        if (currentTrack) loadAndPlay(currentTrack, { toast: false });
+      }
+    },
+
+    getStation() {
+      return getStation();
+    },
+
+    getStationTracks(stationId) {
+      return getStationTracks(stationId);
+    },
+
+    getTrack() {
+      return currentTrack;
+    },
+
+    getState() {
+      const st = getStation();
+      return {
+        station: st,
+        stationId: st.id,
+        track: st.type === 'synth' || fallbackSynth ? null : currentTrack,
+        tracks: getStationTracks(st.id),
+        volume: prefs.volume,
+        shuffle: prefs.shuffle,
+        musicOn: isMusicEnabled(),
+        muted: G.Audio ? Boolean(G.Audio.muted) : false,
+        paused,
+        status: !isMusicEnabled() ? 'off' : status,
+        pendingUnlock,
+        fallbackSynth
+      };
+    },
+
+    setStation(stationId) {
+      if (!initialized) R.init();
+      const target = getStation(stationId);
+      const changed = target.id !== prefs.stationId;
+      prefs.stationId = target.id;
+      savePrefs();
+      failStreak = 0;
+      fallbackSynth = false;
+      pendingUnlock = false;
+      if (changed) {
+        history = [];
+        seqIdx = -1;
+        queue = [];
+      }
+      if (target.type === 'synth') {
+        activateSynth(false);
+        return;
+      }
+      refillQueue(null);
+      const list = getStationTracks(target.id);
+      if (changed || !currentTrack || !list.some(t => t.id === currentTrack.id)) {
+        currentTrack = pickNextTrack();
+      }
+      if (isMusicEnabled() && !pageHidden) {
+        loadAndPlay(currentTrack, { toast: true });
+      } else {
+        stopStreamElement();
+        status = isMusicEnabled() ? 'waiting' : 'off';
+        emit({ toast: false });
+      }
+    },
+
+    nextStation(dir) {
+      if (!initialized) R.init();
+      const stepDir = dir < 0 ? -1 : 1;
+      const idx = STATIONS.findIndex(s => s.id === prefs.stationId);
+      const next = STATIONS[(idx + stepDir + STATIONS.length) % STATIONS.length];
+      R.setStation(next.id);
+      return next;
+    },
+
+    next(auto) {
+      if (!initialized) R.init();
+      const st = getStation();
+      if (st.type === 'synth') {
+        activateSynth(false);
+        return null;
+      }
+      if (!auto) failStreak = 0;
+      const track = pickNextTrack();
+      if (!track) {
+        activateSynth(true);
+        return null;
+      }
+      if (isMusicEnabled() && !pageHidden) {
+        loadAndPlay(track, { toast: !auto || status === 'playing' });
+      } else {
+        currentTrack = track;
+        emit({ toast: false });
+      }
+      return track;
+    },
+
+    prev() {
+      if (!initialized) R.init();
+      const st = getStation();
+      if (st.type === 'synth') {
+        activateSynth(false);
+        return null;
+      }
+      failStreak = 0;
+      if (el && el.currentTime > 4 && currentTrack && !fallbackSynth) {
+        try { el.currentTime = 0; } catch (_) { /* ignore */ }
+        if (isMusicEnabled() && !pageHidden && el.paused) loadAndPlay(currentTrack, { toast: false, fromHistory: true });
+        return currentTrack;
+      }
+      const prevTrack = history.pop();
+      if (prevTrack) {
+        const list = getStationTracks(prefs.stationId);
+        if (list.some(t => t.id === prevTrack.id)) {
+          loadAndPlay(prevTrack, { toast: true, fromHistory: true });
+          return prevTrack;
+        }
+      }
+      return R.next(false);
+    },
+
+    playTrack(trackId) {
+      if (!initialized) R.init();
+      const idxAll = TRACKS.findIndex(t => t.id === trackId);
+      if (idxAll < 0) return null;
+      const track = TRACKS[idxAll];
+      const st = getStation();
+      if (st.type === 'synth' || (st.id !== 'all' && track.station !== st.id)) {
+        prefs.stationId = 'all';
+        savePrefs();
+        refillQueue(track.id);
+      }
+      failStreak = 0;
+      fallbackSynth = false;
+      if (G.Audio && !G.Audio.musicOn && G.Audio.setMusic) G.Audio.setMusic(true);
+      loadAndPlay(track, { toast: true });
+      return track;
+    },
+
+    setVolume(v) {
+      if (!initialized) R.init();
+      prefs.volume = clamp(Number(v) || 0, 0, 1);
+      savePrefs();
+      applyVolume();
+      emit({ toast: false });
+    },
+
+    toggleShuffle() {
+      if (!initialized) R.init();
+      prefs.shuffle = !prefs.shuffle;
+      savePrefs();
+      if (prefs.shuffle) refillQueue(currentTrack ? currentTrack.id : null);
+      emit({ toast: false });
+      return prefs.shuffle;
+    },
+
+    setPaused(p) {
+      paused = Boolean(p);
+      applyVolume();
+      emit({ toast: false });
+    },
+
+    setPageHidden(hidden) {
+      pageHidden = Boolean(hidden);
+      if (pageHidden) {
+        if (el) { try { el.pause(); } catch (_) { /* ignore */ } }
+        if (G.Audio && G.Audio.stopSynthMusic) G.Audio.stopSynthMusic();
+      } else {
+        R.syncAudioState();
+      }
+    },
+
+    syncAudioState() {
+      if (!initialized) return;
+      applyVolume();
+      if (!isMusicEnabled()) {
+        stopStreamElement();
+        if (G.Audio && G.Audio.stopSynthMusic) G.Audio.stopSynthMusic();
+        status = 'off';
+        emit({ toast: false });
+        return;
+      }
+      if (pageHidden) return;
+      const st = getStation();
+      if (st.type === 'synth') {
+        activateSynth(false);
+      } else if (fallbackSynth) {
+        activateSynth(true);
+      } else if (!el || el.paused || status === 'off' || status === 'idle' || status === 'waiting') {
+        R.ensurePlaying();
+      }
+    },
+
+    needsUnlock() {
+      return Boolean(pendingUnlock && isMusicEnabled() && getStation().type === 'stream' && !fallbackSynth);
+    },
+
+    onChange(cb) {
+      if (typeof cb === 'function') listeners.add(cb);
+      return () => listeners.delete(cb);
+    }
+  };
+
+  G.Radio = R;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -9377,9 +10183,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     cam:       ['KeyC'],
     reset:     ['KeyR'],
     pause:     ['KeyP'],
-    mute:      ['KeyM'],
-    music:     ['KeyN'],
-    fps:       ['KeyF']
+    mute:         ['KeyM'],
+    music:        ['KeyN'],
+    radioStation: ['BracketLeft'],
+    radioNext:    ['BracketRight'],
+    fps:          ['KeyF']
   };
 
   const KB_PRESETS = {
@@ -9403,9 +10211,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         cam:       ['KeyC'],
         reset:     ['KeyR'],
         pause:     ['KeyP'],
-        mute:      ['KeyM'],
-        music:     ['KeyN'],
-        fps:       ['KeyF']
+        mute:         ['KeyM'],
+        music:        ['KeyN'],
+        radioStation: ['BracketLeft'],
+        radioNext:    ['BracketRight'],
+        fps:          ['KeyF']
       }
     },
     ijkl: {
@@ -9424,9 +10234,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         cam:       ['KeyC'],
         reset:     ['KeyR'],
         pause:     ['KeyP'],
-        mute:      ['KeyM'],
-        music:     ['KeyN'],
-        fps:       ['KeyF']
+        mute:         ['KeyM'],
+        music:        ['KeyN'],
+        radioStation: ['BracketLeft'],
+        radioNext:    ['BracketRight'],
+        fps:          ['KeyF']
       }
     }
   };
@@ -9445,9 +10257,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     { action: 'item',      label: '使用道具',          group: '赛场' },
     { action: 'reset',     label: '赛道复位',          group: '赛场' },
     { action: 'pause',     label: '暂停 / 继续',       group: '赛场' },
-    { action: 'mute',      label: '音效静音开关',      group: '系统' },
-    { action: 'music',     label: '背景音乐开关',      group: '系统' },
-    { action: 'fps',       label: '帧率信息开关',      group: '系统' }
+    { action: 'mute',         label: '音效静音开关',      group: '系统' },
+    { action: 'music',        label: '背景音乐开关',      group: '系统' },
+    { action: 'radioStation', label: '切换音乐电台',      group: '系统' },
+    { action: 'radioNext',    label: '电台随机切歌',      group: '系统' },
+    { action: 'fps',          label: '帧率信息开关',      group: '系统' }
   ];
 
   function formatKeyCode(code) {
@@ -10518,7 +11332,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
  * ============================================================ */
 (function () {
   'use strict';
-  const G = window.G, Ph = G.Phys, P = Ph.P, U = G.Utils, Track = G.Track, Audio = G.Audio, Items = G.Items, Maps = G.Maps;
+  const G = window.G, Ph = G.Phys, P = Ph.P, U = G.Utils, Track = G.Track, Audio = G.Audio, Radio = G.Radio, Items = G.Items, Maps = G.Maps;
   const $ = (id) => document.getElementById(id);
   const clamp = U.clamp, wrapAngle = Ph.wrapAngle;
 
@@ -10655,7 +11469,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (controls && controls.isMobileDevice()) Q.level = 2;
 
     buildUI();
+    if (Radio) {
+      Radio.init();
+      Radio.onChange(onRadioChange);
+    }
     Audio.init && Audio.init();
+    syncAudioUI();
     if (controls) controls.init();
     onResize();
     window.addEventListener('resize', onResize);
@@ -11037,8 +11856,184 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       muteBtn.classList.toggle('off', !!Audio.muted);
     }
     if (musicBtn) {
-      musicBtn.textContent = Audio.musicOn ? '🎵 音乐' : '🎵 关音乐';
+      const st = Radio ? Radio.getStation() : null;
+      musicBtn.textContent = (!Audio.musicOn || Audio.muted) ? '📻 电台(关)' : `📻 ${st ? st.name : '电台'}`;
       musicBtn.classList.toggle('off', !Audio.musicOn);
+    }
+    if (Radio) syncRadioUI(Radio.getState());
+  }
+
+  /* ---------------- 极速音乐电台 UI ---------------- */
+  let radioToastTimer = 0, radioOpenedFromPause = false, lastRadioTrackKey = '';
+  function radioOpen() { const el = $('radioModal'); return Boolean(el && !el.classList.contains('hidden')); }
+  function openRadioModal() {
+    if (!$('radioModal')) return;
+    radioOpenedFromPause = Boolean(state.paused && $('pause') && !$('pause').classList.contains('hidden'));
+    if (radioOpenedFromPause) $('pause').classList.add('hidden');
+    if ($('radioToast')) $('radioToast').classList.remove('show');
+    $('radioModal').classList.remove('hidden');
+    Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+    if (Radio) syncRadioUI(Radio.getState());
+    const btn = $('radDoneBtn');
+    if (btn && document.body.classList.contains('kb-nav')) btn.focus({ preventScroll: true });
+  }
+  function closeRadioModal() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if ($('radioModal')) $('radioModal').classList.add('hidden');
+    if (radioOpenedFromPause && state.paused && $('pause')) {
+      $('pause').classList.remove('hidden');
+      radioOpenedFromPause = false;
+      requestAnimationFrame(() => focusDefaultUi('pause', document.body.classList.contains('kb-nav')));
+      return;
+    }
+    radioOpenedFromPause = false;
+    const b = $('menuMusicBtn');
+    if (state.mode === 'menu' && b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function buildRadioUI() {
+    if (!Radio) return;
+    const stWrap = $('radStations');
+    if (stWrap) {
+      stWrap.innerHTML = '';
+      for (const st of Radio.STATIONS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rad-st-card';
+        b.dataset.station = st.id;
+        b.innerHTML = `<span class="ico">${st.icon}</span><b>${st.name}</b><small>${st.en}</small><em>${st.tag}</em>`;
+        b.onclick = () => {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          Radio.setStation(st.id);
+          syncAudioUI();
+        };
+        stWrap.appendChild(b);
+      }
+    }
+    if ($('radDoneBtn')) $('radDoneBtn').onclick = closeRadioModal;
+    if ($('radioModal')) $('radioModal').addEventListener('pointerdown', (e) => { if (e.target === $('radioModal')) closeRadioModal(); });
+    if ($('radMusicToggle')) $('radMusicToggle').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('radShuffleToggle')) $('radShuffleToggle').onclick = () => { Radio.toggleShuffle(); };
+    if ($('radPrevBtn')) $('radPrevBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.prev(); syncAudioUI(); };
+    if ($('radPlayBtn')) $('radPlayBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('radNextBtn')) $('radNextBtn').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); };
+    if ($('radVol')) $('radVol').addEventListener('input', (e) => { Radio.setVolume(parseInt(e.target.value, 10) / 100); });
+    if ($('rpMetaBtn')) $('rpMetaBtn').onclick = openRadioModal;
+    if ($('rpOpen')) $('rpOpen').onclick = openRadioModal;
+    if ($('rpPrev')) $('rpPrev').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.prev(); syncAudioUI(); };
+    if ($('rpNext')) $('rpNext').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); };
+    if ($('rpToggle')) $('rpToggle').onclick = () => { Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); const on = Audio.toggleMusic(); syncAudioUI(); showMsg(on ? '音乐开启' : '音乐关闭', 'info', 700); };
+    if ($('rtNext')) $('rtNext').onclick = (e) => { e.currentTarget.blur(); Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init()); Radio.next(false); };
+    if ($('rtOpen')) $('rtOpen').onclick = (e) => { e.currentTarget.blur(); if (state.mode === 'racing' || state.mode === 'countdown' || state.mode === 'finished') setPause(true); openRadioModal(); };
+    if ($('pauseRadioBtn')) $('pauseRadioBtn').onclick = openRadioModal;
+  }
+  function showRadioToast() {
+    const toast = $('radioToast');
+    if (!toast || !Radio) return;
+    const info = Radio.getState();
+    if (!info.musicOn || radioOpen()) return;
+    if ($('rtEq')) $('rtEq').classList.toggle('on', info.status === 'playing' || info.status === 'synth' || info.status === 'offline');
+    if ($('rtStation')) $('rtStation').textContent = `${info.station.icon} ${info.station.name} · ${info.station.en}`;
+    const title = info.track ? info.track.title : (info.status === 'offline' ? '合成器离线电台 (Offline Synth)' : 'Turbo Synthwave');
+    const artist = info.track ? info.track.artist : (info.status === 'offline' ? '网络连接受限 · 已自动切换离线合成' : 'WebAudio Live Synthesizer');
+    if ($('rtTitle')) $('rtTitle').textContent = title;
+    if ($('rtArtist')) $('rtArtist').textContent = artist;
+    toast.style.borderLeftColor = info.station.color || '#18c6ff';
+    toast.classList.add('show');
+    clearTimeout(radioToastTimer);
+    radioToastTimer = setTimeout(() => toast.classList.remove('show'), 4200);
+  }
+  function syncRadioUI(info) {
+    if (!info && Radio) info = Radio.getState();
+    if (!info) return;
+    const st = info.station;
+    const tr = info.track;
+    const isLive = info.musicOn && (info.status === 'playing' || info.status === 'synth' || info.status === 'offline');
+    const statusTxt = !info.musicOn ? (info.muted ? '已静音' : '已关闭')
+      : info.status === 'loading' ? '缓冲中…'
+      : info.status === 'waiting' ? '点击页面即播'
+      : info.status === 'offline' ? '离线合成中'
+      : info.status === 'synth' ? '实时合成中'
+      : info.status === 'playing' ? '播放中' : '就绪';
+    const songLabel = !info.musicOn ? '背景音乐已关闭'
+      : tr ? `${tr.title} - ${tr.artist}`
+      : (info.status === 'offline' ? '合成器兜底播放中' : 'Turbo Synthwave (离线)');
+
+    const mb = $('menuMusicBtn');
+    if (mb) {
+      mb.textContent = (!Audio.musicOn || Audio.muted) ? '📻 电台(关)' : `📻 ${st.name}`;
+      mb.classList.toggle('off', !Audio.musicOn);
+    }
+    if ($('rpEq')) $('rpEq').classList.toggle('on', isLive);
+    if ($('rpStation')) $('rpStation').textContent = `${st.icon} ${st.name} · ${statusTxt}`;
+    if ($('rpTrack')) $('rpTrack').textContent = songLabel;
+    if ($('rpToggle')) {
+      $('rpToggle').textContent = (Audio.musicOn && !Audio.muted) ? '🔊' : '🔇';
+      $('rpToggle').classList.toggle('off', !Audio.musicOn || Audio.muted);
+    }
+    if ($('pauseRadioNow')) {
+      $('pauseRadioNow').textContent = `${st.icon} ${st.name} · ${tr ? tr.title + ' - ' + tr.artist : songLabel}`;
+    }
+
+    if ($('radEq')) $('radEq').classList.toggle('on', isLive);
+    if ($('radNowStation')) {
+      $('radNowStation').textContent = `${st.icon} ${st.en}`;
+      $('radNowStation').style.borderColor = st.color;
+    }
+    if ($('radNowStatus')) $('radNowStatus').textContent = statusTxt;
+    if ($('radNowTitle')) $('radNowTitle').textContent = tr ? tr.title : (st.type === 'synth' ? 'Turbo Synthwave' : 'Offline Synth Fallback');
+    if ($('radNowArtist')) $('radNowArtist').textContent = tr ? tr.artist : (info.status === 'offline' ? '网络受限，已自动启用内置合成器' : '内置实时程序合成节拍');
+    if ($('radPlayBtn')) $('radPlayBtn').textContent = (Audio.musicOn && !Audio.muted) ? '⏸' : '▶';
+    if ($('radMusicToggle')) {
+      $('radMusicToggle').textContent = Audio.musicOn ? '🔊 音乐：开' : '🔇 音乐：关';
+      $('radMusicToggle').classList.toggle('sel', Audio.musicOn);
+    }
+    if ($('radShuffleToggle')) {
+      $('radShuffleToggle').textContent = info.shuffle ? '🔀 随机播放：开' : '🔁 顺序播放';
+    }
+    const volPct = Math.round(info.volume * 100);
+    if ($('radVol') && document.activeElement !== $('radVol')) $('radVol').value = String(volPct);
+    if ($('radVolVal')) $('radVolVal').textContent = volPct + '%';
+
+    const stWrap = $('radStations');
+    if (stWrap) {
+      stWrap.querySelectorAll('.rad-st-card').forEach((c) => {
+        const sel = c.dataset.station === st.id;
+        c.classList.toggle('sel', sel);
+        c.style.borderColor = sel ? st.color : '';
+      });
+    }
+    const trHead = $('radTrackHead'), trList = $('radTracks');
+    const trackKey = `${st.id}:${tr ? tr.id : ''}:${info.status}`;
+    if (trList && trHead && (radioOpen() || trackKey !== lastRadioTrackKey)) {
+      lastRadioTrackKey = trackKey;
+      const list = info.tracks || [];
+      if (st.type === 'synth') {
+        trHead.textContent = '实时合成器频道 LIVE SYNTH';
+        trList.innerHTML = '<div class="rad-empty">🎹 无需网络，由 WebAudio 实时合成 Am-F-C-G 动感电子节拍，适合离线或纯享电子律动时收听。</div>';
+      } else {
+        trHead.textContent = `${st.name} 歌单 · 共 ${list.length} 首（点击立即播放）`;
+        trList.innerHTML = '';
+        list.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const cur = tr && tr.id === item.id;
+          btn.className = 'rad-trk' + (cur ? ' playing' : '');
+          btn.innerHTML = `<i>${cur ? '▶' : idx + 1}</i><span class="tmain"><span class="ttitle">${item.title}</span><span class="tart">${item.artist}</span></span><span class="tgen">${item.genre}</span>`;
+          btn.onclick = () => {
+            Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+            Radio.playTrack(item.id);
+            syncAudioUI();
+          };
+          trList.appendChild(btn);
+        });
+      }
+    }
+  }
+  function onRadioChange(info, opts) {
+    syncRadioUI(info);
+    if (opts && opts.toast && info.musicOn && (state.mode === 'countdown' || state.mode === 'racing' || state.mode === 'finished')) {
+      showRadioToast();
     }
   }
 
@@ -11278,7 +12273,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       });
     }
     if ($('menuMuteBtn')) $('menuMuteBtn').onclick = () => { Audio.init(); Audio.toggleMute(); syncAudioUI(); };
-    if ($('menuMusicBtn')) $('menuMusicBtn').onclick = () => { Audio.init(); Audio.toggleMusic(); syncAudioUI(); };
+    if ($('menuMusicBtn')) $('menuMusicBtn').onclick = openRadioModal;
+    buildRadioUI();
     if ($('menuControlsBtn')) $('menuControlsBtn').onclick = () => { if (controls) controls.openControlSettings(); };
     if ($('pauseControlsBtn')) $('pauseControlsBtn').onclick = () => { if (controls) controls.openControlSettings(); };
     syncAudioUI();
@@ -11352,7 +12348,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const muteBtn = $('menuMuteBtn');
     if (muteBtn) muteBtn.title = `音效开关 (${first('mute')})`;
     const musicBtn = $('menuMusicBtn');
-    if (musicBtn) musicBtn.title = `背景音乐开关 (${first('music')})`;
+    if (musicBtn) musicBtn.title = `极速音乐电台 · [${first('radioStation')}] 换台 / [${first('radioNext')}] 切歌 / [${first('music')}] 开关`;
+    if ($('rpNext')) $('rpNext').title = `随机下一首 (${first('radioNext')})`;
+    if ($('rtNext')) $('rtNext').title = `随机下一首 (${first('radioNext')})`;
+    if ($('rtOpen')) $('rtOpen').title = `切换电台 (${first('radioStation')})`;
+    if ($('rpToggle')) $('rpToggle').title = `背景音乐开关 (${first('music')})`;
     const hintsEl = $('hints');
     if (hintsEl) {
       const shiftTxt = state.transmission === 'mt'
@@ -11362,7 +12362,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         `<b>${lbl('up')}</b> 油门 <b>${lbl('down')}</b> 刹车 <b>${lbl('lookBack')}</b> 后视镜 &nbsp;` +
         `<b>${lbl('left')}</b><b>${lbl('right')}</b> 转向 &nbsp;${shiftTxt} &nbsp;` +
         `<b>${lbl('drift')}</b> 漂移 &nbsp;<b>${lbl('nitro')}</b> 氮气 &nbsp;<b>鼠标拖动</b> 环绕视角 &nbsp;<b>双击</b> 回正<br>` +
-        `<b>${lbl('item')}</b> 用道具 &nbsp;<b>${lbl('reset')}</b> 复位 &nbsp;<b>${lbl('cam')}</b> 视角 &nbsp;<b>${lbl('mute')}</b> 静音 &nbsp;<b>${lbl('music')}</b> 音乐 &nbsp;<b>${lbl('pause')}</b> 暂停 &nbsp;<b>F11</b> 全屏`;
+        `<b>${lbl('item')}</b> 用道具 &nbsp;<b>${lbl('reset')}</b> 复位 &nbsp;<b>${lbl('cam')}</b> 视角 &nbsp;<b>${lbl('radioStation')}</b><b>${lbl('radioNext')}</b> 换台/切歌 &nbsp;<b>${lbl('mute')}</b> 静音 &nbsp;<b>${lbl('music')}</b> 音乐 &nbsp;<b>${lbl('pause')}</b> 暂停 &nbsp;<b>F11</b> 全屏`;
     }
   }
 
@@ -11380,6 +12380,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
     $('flash').classList.remove('on'); $('pause').classList.add('hidden');
+    if ($('radioToast')) $('radioToast').classList.remove('show');
+    if ($('radioModal')) $('radioModal').classList.add('hidden');
+    radioOpenedFromPause = false;
+    if (Radio) Radio.setPaused(false);
     Audio.silence && Audio.silence();
     if (world.startLights) world.startLights.set(0, false);
     speedLines.draw(0, 0, false);
@@ -11469,6 +12473,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function setPause(p) {
     if (state.mode !== 'racing' && state.mode !== 'countdown' && state.mode !== 'finished') return;
     state.paused = p; $('pause').classList.toggle('hidden', !p);
+    if (!p && radioOpen()) { $('radioModal').classList.add('hidden'); radioOpenedFromPause = false; }
+    if (Radio) Radio.setPaused(p);
     if (p) {
       clearDrivingKeys();
       mouseCam.down = false; mouseCam.pointerId = -1; document.body.classList.remove('dragging');
@@ -11530,7 +12536,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const unlockEvents = ['pointerdown', 'touchstart', 'keydown', 'click'];
     function tryUnlockAudio() {
       Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
-      if (Audio.ctx && Audio.ctx.state === 'running') {
+      if (Audio.ctx && Audio.ctx.state === 'running' && (!Radio || !Radio.needsUnlock())) {
         unlockEvents.forEach((ev) => window.removeEventListener(ev, tryUnlockAudio, true));
       }
     }
@@ -11565,11 +12571,38 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         return;
       }
+      if (radioOpen()) {
+        if (e.code === 'Escape') { e.preventDefault(); closeRadioModal(); return; }
+        const rActs = controls ? controls.matchKey(e.code) : [];
+        if (rActs.includes('mute') && !e.repeat) { Audio.toggleMute(); syncAudioUI(); return; }
+        if (rActs.includes('music') && !e.repeat) { Audio.toggleMusic(); syncAudioUI(); return; }
+        if (rActs.includes('radioStation') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.nextStation(1); syncAudioUI(); return; }
+        if (rActs.includes('radioNext') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); return; }
+        return;
+      }
       const ui = activeUiOverlay();
       const acts = controls ? controls.matchKey(e.code) : [];
       if (ui) {
         if (acts.includes('mute') && !e.repeat) { const m = Audio.toggleMute(); syncAudioUI(); showMsg(m ? '已静音' : '声音开启', 'info', 700); return; }
         if (acts.includes('music') && !e.repeat) { const m = Audio.toggleMusic(); syncAudioUI(); showMsg(m ? '音乐开启' : '音乐关闭', 'info', 700); return; }
+        if (acts.includes('radioStation') && !e.repeat && Radio) {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          const st = Radio.nextStation(1);
+          syncAudioUI();
+          if (ui === 'results') showRadioToast();
+          else showMsg(`📻 ${st.name} (${st.en})`, 'info', 1100);
+          return;
+        }
+        if (acts.includes('radioNext') && !e.repeat && Radio) {
+          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+          if (!Audio.musicOn) Audio.setMusic(true);
+          const tr = Radio.next(false);
+          syncAudioUI();
+          if (ui === 'results') showRadioToast();
+          else showMsg(tr ? `⏭ ${tr.title}` : '⏭ 切换合成器旋律', 'info', 1000);
+          return;
+        }
         if (acts.includes('fps') && !e.repeat) { state.showFps = !state.showFps; $('fps').classList.toggle('hidden', !state.showFps); return; }
         if (e.code === 'Escape') {
           if (ui === 'pause') return;                  // Esc 留给浏览器退出全屏,暂停 / 继续只用暂停键
@@ -11671,6 +12704,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (acts.includes('pause') && (state.mode === 'racing' || state.mode === 'countdown' || state.mode === 'finished')) setPause(!state.paused);
       if (acts.includes('mute')) { const m = Audio.toggleMute(); syncAudioUI(); showMsg(m ? '已静音' : '声音开启', 'info', 700); }
       if (acts.includes('music')) { const m = Audio.toggleMusic(); syncAudioUI(); showMsg(m ? '音乐开启' : '音乐关闭', 'info', 700); }
+      if (acts.includes('radioStation') && Radio) {
+        Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+        if (!Audio.musicOn) Audio.setMusic(true);
+        const st = Radio.nextStation(1);
+        syncAudioUI();
+        showRadioToast();
+        if (st.type === 'synth') showMsg(`📻 ${st.name}`, 'info', 900);
+      }
+      if (acts.includes('radioNext') && Radio) {
+        Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+        if (!Audio.musicOn) Audio.setMusic(true);
+        Radio.next(false);
+        syncAudioUI();
+        showRadioToast();
+      }
       if (acts.includes('fps')) { state.showFps = !state.showFps; $('fps').classList.toggle('hidden', !state.showFps); }
     });
     window.addEventListener('keyup', (e) => {
@@ -11806,6 +12854,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     window.addEventListener('blur', () => { clearDrivingKeys(); stopDrag(); });
     document.addEventListener('visibilitychange', () => {
+      if (Radio) Radio.setPageHidden(document.hidden);
       if (document.hidden) { stopDrag(); setPause(true); }
       else if (Audio.ctx && Audio.ctx.state === 'suspended') { Audio.init && Audio.init(); }
     });

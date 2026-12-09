@@ -431,7 +431,113 @@
   .rv-row input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 14px var(--font);outline:none}
   .rv-row input::placeholder{color:rgba(255,255,255,.35)}
   #pause .card{padding:26px 34px;border-radius:20px;background:rgba(12,18,34,.8);border:1px solid rgba(255,255,255,.2);text-align:center}
-  #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:12px}
+  #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:8px}
+  .pause-radio-now{font-size:12.5px;color:#9ee8ff;margin-bottom:8px;opacity:.92}
+
+  /* ---------- 音乐电台（悬浮条 / 赛内提示 / 完整频道弹窗） ---------- */
+  .radio-pill-wrap{width:min(1200px,100%);margin:6px auto 0;display:flex;justify-content:flex-end;pointer-events:none;flex-shrink:0}
+  #menu.menu--panel .radio-pill-wrap{display:none}
+  .radio-pill{
+    pointer-events:auto;display:inline-flex;align-items:center;gap:9px;padding:6px 10px 6px 12px;border-radius:14px;max-width:min(450px,100%);
+  }
+  .rad-eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:14px;width:14px;flex-shrink:0}
+  .rad-eq i{display:block;width:3px;height:4px;border-radius:2px;background:#38d2ff;transition:height .2s}
+  .rad-eq.on i:nth-child(1){animation:eq1 .65s infinite ease-in-out}
+  .rad-eq.on i:nth-child(2){animation:eq2 .52s infinite ease-in-out .12s;background:#ffd23f}
+  .rad-eq.on i:nth-child(3){animation:eq3 .72s infinite ease-in-out .24s;background:#ff8a1f}
+  @keyframes eq1{0%,100%{height:4px}50%{height:14px}}
+  @keyframes eq2{0%,100%{height:12px}50%{height:5px}}
+  @keyframes eq3{0%,100%{height:6px}50%{height:13px}}
+  .rp-meta{min-width:0;display:flex;flex-direction:column;line-height:1.2;cursor:pointer}
+  .rp-st{font-size:10px;letter-spacing:.12em;color:#9ee8ff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rp-tr{font:600 12.5px/1.25 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:215px}
+  .rp-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .rp-btn{
+    width:27px;height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+    color:#eef5ff;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .14s;
+  }
+  .rp-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.36)}
+  .rp-btn.off{opacity:.55}
+
+  #radioToast{
+    position:absolute;left:18px;bottom:18px;z-index:16;max-width:min(325px,42vw);
+    padding:9px 12px;display:flex;align-items:center;gap:10px;
+    pointer-events:none;opacity:0;transform:translateY(14px);
+    transition:opacity .24s ease,transform .24s ease;
+    border-left:4px solid var(--accent2);
+  }
+  #radioToast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+  .rt-meta{min-width:0;flex:1}
+  .rt-st{font-size:10px;letter-spacing:.14em;color:#9ee8ff;text-transform:uppercase}
+  .rt-title{font:700 13.5px/1.2 var(--font);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .rt-artist{font-size:11.5px;color:rgba(215,232,255,.76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rt-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  #hud.results-open #radioToast{max-width:210px}
+
+  #radioModal{z-index:33;background:rgba(4,8,16,.56)}
+  #radioModal .card{
+    width:min(780px,95vw);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:20px 24px;border-radius:22px;background:rgba(12,18,34,.92);border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);scrollbar-width:thin;
+  }
+  .rad-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .rad-head h2{margin:0;font:italic 900 24px/1.15 var(--num);letter-spacing:.05em;color:#ffd23f}
+  .rad-head small{display:block;margin-top:4px;font-size:12px;color:rgba(215,232,255,.72)}
+  .rad-head-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rad-now{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:12px 16px;border-radius:15px;background:linear-gradient(135deg,rgba(24,198,255,.13),rgba(255,138,31,.11));
+    border:1px solid rgba(255,255,255,.16);margin-bottom:14px;
+  }
+  .rad-now-left{display:flex;align-items:center;gap:12px;min-width:200px;flex:1}
+  .rad-now-meta{min-width:0;flex:1}
+  .rad-now-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rad-pill-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(24,198,255,.22);border:1px solid rgba(56,210,255,.48);color:#9ee8ff}
+  .rad-status{font-size:11px;color:rgba(220,235,255,.74)}
+  #radNowTitle{font:700 18px/1.25 var(--font);color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #radNowArtist{font-size:12.5px;color:rgba(220,235,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-now-ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rad-trans{display:flex;align-items:center;gap:6px}
+  .rad-trans button{
+    min-width:36px;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.09);color:#fff;font:700 14px var(--font);cursor:pointer;transition:all .14s;
+  }
+  .rad-trans button:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42)}
+  .rad-trans button.pri{background:linear-gradient(180deg,#ffc15f,#ff7a1f);border-color:#ffd9a8;color:#2a1200}
+  .rad-vol{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(225,240,255,.85)}
+  .rad-vol input[type=range]{width:96px;accent-color:#ff8a1f;cursor:pointer}
+  .rad-vol b{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:#ffd59a}
+  .rad-sec-lbl{font-size:11px;letter-spacing:.22em;opacity:.68;margin:0 0 8px;font-weight:600;text-transform:uppercase}
+  .rad-stations{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .rad-st-card{
+    display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 10px;border-radius:12px;
+    border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;text-align:left;cursor:pointer;transition:all .15s;
+  }
+  .rad-st-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.36)}
+  .rad-st-card.sel{border-color:#ffb35a;background:rgba(255,138,31,.18);box-shadow:0 0 0 1px rgba(255,138,31,.75)}
+  .rad-st-card .ico{font-size:18px;line-height:1}
+  .rad-st-card b{font:700 13.5px/1.2 var(--font);margin-top:2px}
+  .rad-st-card small{font-size:10px;letter-spacing:.1em;opacity:.64}
+  .rad-st-card em{font-style:normal;font-size:10.5px;color:#9ee8ff;margin-top:2px;line-height:1.25}
+  .rad-tracks{
+    max-height:215px;overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.24);
+    padding:4px;scrollbar-width:thin;touch-action:pan-y;overscroll-behavior:contain;
+  }
+  .rad-trk{
+    width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border:none;border-radius:8px;
+    background:transparent;color:#e8f2ff;text-align:left;cursor:pointer;font:400 13px var(--font);transition:background .12s;
+  }
+  .rad-trk:hover{background:rgba(255,255,255,.08)}
+  .rad-trk.playing{background:rgba(24,198,255,.2);color:#fff;font-weight:600}
+  .rad-trk i{font-style:normal;width:22px;text-align:center;font-size:12px;opacity:.65;flex-shrink:0}
+  .rad-trk.playing i{color:#ffd23f;opacity:1}
+  .rad-trk .tmain{flex:1;min-width:0;display:flex;flex-direction:column}
+  .rad-trk .ttitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-trk .tart{font-size:11.5px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rad-trk .tgen{font-size:10.5px;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#b7dcff;flex-shrink:0}
+  .rad-empty{padding:20px;text-align:center;font-size:13px;color:rgba(220,235,255,.72);line-height:1.6}
+  .rad-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}
+  .rad-credit{font-size:11.5px;color:rgba(215,232,255,.62)}
   #loading{background:linear-gradient(180deg,#14233f,#0a1224);z-index:50;flex-direction:column;gap:18px}
   #loading .bar{width:280px;height:6px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
   #loading .bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#ff8a1f,#ffd23f);animation:load 1.1s infinite ease-in-out}
@@ -716,6 +822,12 @@
     #hud.results-open #specTag{left:27%;bottom:calc(8px + var(--sab));transform:translateX(-50%);padding:4px 8px}
     #hud.results-open #speedo{left:27%;bottom:calc(62px + var(--sab))}
     #hud.results-open #timebox{left:27%;transform:translateX(-50%)}
+    .radio-pill-wrap{display:none}
+    .rad-stations{grid-template-columns:repeat(3,1fr)}
+    #radioToast{left:50%;bottom:auto;top:calc(64px + var(--sat));transform:translate(-50%,-10px);width:max-content;max-width:min(280px,72vw);padding:5px 10px;pointer-events:none!important}
+    #radioToast.show{transform:translate(-50%,0)}
+    #hud.elim #radioToast,#hud.qual #radioToast{top:calc(112px + var(--sat))}
+    #radioToast .rt-btns{display:none}
     #count{font-size:96px}#msg{font-size:26px;top:30%}#wrong{font-size:34px}
     #rearTag{top:calc(64px + var(--sat));font-size:11px;padding:3px 10px}
   }
@@ -779,6 +891,12 @@
     #results .btns{margin-top:10px}#results .btns button{padding:8px 6px;font-size:13px}
     #hud.results-open #specTag{left:50%;bottom:auto;top:calc(124px + var(--sat));transform:translateX(-50%);max-width:92vw}
     #hud.results-open #speedo{display:none}
+    .radio-pill-wrap{display:none}
+    .rad-stations{grid-template-columns:repeat(2,1fr)}
+    #radioToast{left:50%;bottom:auto;top:calc(120px + var(--sat));transform:translate(-50%,-10px);width:max-content;max-width:min(260px,68vw);padding:5px 10px;pointer-events:none!important}
+    #radioToast.show{transform:translate(-50%,0)}
+    #hud.elim #radioToast,#hud.qual #radioToast{top:calc(174px + var(--sat))}
+    #radioToast .rt-btns{display:none}
     #count{font-size:108px}#msg{font-size:28px;top:30%}#wrong{font-size:38px}
   }
 </style>
@@ -811,6 +929,18 @@
     <div id="nitrobox" class="panel"><div class="top"><b>氮气 NITRO</b><span id="nHint">漂移充能 · [Shift] 喷射</span></div><div id="nbar"><div id="nfill"></div></div></div>
     <div id="driftbox"><div class="t">漂移 DRIFT</div><div id="driftTime">0.0s</div><div id="driftbar"><div id="driftfill"></div></div></div>
     <div id="msg"></div>
+    <div id="radioToast" class="panel" aria-live="polite">
+      <div id="rtEq" class="rad-eq"><i></i><i></i><i></i></div>
+      <div class="rt-meta">
+        <div class="rt-st" id="rtStation">ALL MIX FM</div>
+        <div class="rt-title" id="rtTitle">On &amp; On</div>
+        <div class="rt-artist" id="rtArtist">Cartoon, Jéja</div>
+      </div>
+      <div class="rt-btns">
+        <button id="rtNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+        <button id="rtOpen" class="rp-btn" type="button" title="切换电台 ([)">📻</button>
+      </div>
+    </div>
     <div id="rearTag" class="panel">◀ 后视镜视角 ▶</div>
     <div id="wrong" class="hidden">逆行!</div>
     <div id="count"></div>
@@ -832,10 +962,25 @@
       <div class="m-utils">
         <button id="menuControlsBtn" class="m-icon-btn" type="button" title="自定义触控与按键布局">🎮 键位</button>
         <button id="menuMuteBtn" class="m-icon-btn" type="button" title="音效开关 (M)">🔊 音效</button>
-        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="背景音乐开关 (N)">🎵 音乐</button>
+        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="打开极速音乐电台 · [ 换台 / ] 切歌 / N 开关">📻 电台</button>
         <button id="menuFsBtn" class="m-icon-btn" type="button" title="切换全屏 (F11 / Alt+Enter)">⛶ 全屏游戏</button>
       </div>
     </header>
+    <div class="radio-pill-wrap">
+      <div id="radioPill" class="radio-pill m-glass m-ui-block">
+        <div id="rpEq" class="rad-eq"><i></i><i></i><i></i></div>
+        <div id="rpMetaBtn" class="rp-meta" title="点击展开电台频道与歌单">
+          <span class="rp-st" id="rpStation">📻 全频混播 · ALL MIX FM</span>
+          <span class="rp-tr" id="rpTrack">准备播放英文热曲…</span>
+        </div>
+        <div class="rp-btns">
+          <button id="rpPrev" class="rp-btn" type="button" title="上一首">⏮</button>
+          <button id="rpNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+          <button id="rpOpen" class="rp-btn" type="button" title="选择电台与歌曲">📻</button>
+          <button id="rpToggle" class="rp-btn" type="button" title="背景音乐开关 (N)">🔊</button>
+        </div>
+      </div>
+    </div>
 
     <main class="m-stage">
       <!-- 1. 主页：极简聚焦车辆与场景，底部悬浮坞 -->
@@ -1052,7 +1197,7 @@
               <table class="keys"><tbody id="kbBindTable"></tbody></table>
               <div class="kb-static-note">
                 <kbd>鼠标拖动</kbd> / <kbd>滚轮</kbd> 环绕缩放（<kbd>双击</kbd>回正） · 触屏车库支持单指旋转与双指缩放<br>
-                全部驾驶与系统快捷键均可在上方自定义 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
+                全部驾驶与系统快捷键均可在上方自定义 · <kbd>[</kbd> 换电台 · <kbd>]</kbd> 切歌 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
               </div>
             </div>
             <div class="guide-box">
@@ -1061,6 +1206,7 @@
                 <div class="tip-card"><b>拉力序列式手动挡 (MT)</b>采用真实 WRC 序列顺序 <kbd>R</kbd>-<kbd>N</kbd>-<kbd>1</kbd>…<kbd>6</kbd>：<kbd>←</kbd> 退档、<kbd>→</kbd> 升档，松油退档可触发引擎制动；减速后退入 <kbd>R</kbd> 挡踩 <kbd>W</kbd> 即可倒车。</div>
                 <div class="tip-card"><b>漂移集气与出弯喷射</b>入弯前略松油门，按住 <kbd>Space</kbd> 并向弯内打方向；漂移越久氮气充能越多，松开漂移键还会触发出弯小喷加速。</div>
                 <div class="tip-card"><b>赛场道具与淘汰/晋级赛</b>撞击彩色问号箱随机获得道具；淘汰赛中倒计时归零垫底出局；晋级赛（16进8→8进4→4进2→1v1决出冠军）每场仅前一半晋级下一轮。</div>
+                <div class="tip-card"><b>极速英文音乐电台 (5 个频道 · 22 首英文热曲)</b>支持全频混播、Pulse FM、Nitro DnB、Drift Arena 与离线合成器，赛中按 <kbd>[</kbd> 换台、<kbd>]</kbd> 随机切歌，断网自动切换内置合成器。</div>
               </div>
               <div class="sub" style="margin-top:12px">进入游戏自动启用音效 · 建议使用 Chrome / Edge 打开</div>
             </div>
@@ -1100,7 +1246,49 @@
     <div class="kb-hint">Tab / Enter 下一位 · Esc 关闭</div>
   </div></div>
 
-  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续</div></div></div>
+  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · ] 切歌</div></div></div>
+
+  <div id="radioModal" class="overlay hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="radioModalTitle">
+    <div class="rad-head">
+      <div>
+        <h2 id="radioModalTitle">📻 极速电台 · TURBO RADIO</h2>
+        <small>精选 22 首免费英文高能赛车曲目 · 随机混播 · 按 [ 换台 / ] 切歌</small>
+      </div>
+      <div class="rad-head-tools">
+        <button id="radShuffleToggle" class="m-btn-sec" type="button">🔀 随机播放：开</button>
+        <button id="radMusicToggle" class="m-btn-sec" type="button">🔊 音乐：开</button>
+      </div>
+    </div>
+    <div class="rad-now">
+      <div class="rad-now-left">
+        <div id="radEq" class="rad-eq"><i></i><i></i><i></i></div>
+        <div class="rad-now-meta">
+          <div class="rad-now-top">
+            <span id="radNowStation" class="rad-pill-badge">ALL MIX FM</span>
+            <span id="radNowStatus" class="rad-status">等待播放</span>
+          </div>
+          <div id="radNowTitle">On &amp; On</div>
+          <div id="radNowArtist">Cartoon, Jéja (feat. Daniel Levi)</div>
+        </div>
+      </div>
+      <div class="rad-now-ctrl">
+        <div class="rad-trans">
+          <button id="radPrevBtn" type="button" title="上一首">⏮</button>
+          <button id="radPlayBtn" class="pri" type="button" title="开启 / 关闭音乐 (N)">⏸</button>
+          <button id="radNextBtn" type="button" title="随机下一首 (])">⏭</button>
+        </div>
+        <label class="rad-vol"><span>音量</span><input id="radVol" type="range" min="0" max="100" value="48"><b id="radVolVal">48%</b></label>
+      </div>
+    </div>
+    <div class="rad-sec-lbl">电台频道 STATIONS</div>
+    <div id="radStations" class="rad-stations"></div>
+    <div class="rad-sec-lbl" id="radTrackHead">当前歌单 TRACKLIST</div>
+    <div id="radTracks" class="rad-tracks"></div>
+    <div class="rad-foot">
+      <div class="rad-credit">曲库来源：NoCopyrightSounds (NCS) 免费正版英文曲库 · 断网自动切换内置合成器电台</div>
+      <button id="radDoneBtn" class="m-btn-pri" type="button">完成</button>
+    </div>
+  </div></div>
 
   <div id="touch" class="hidden">
     <button id="tLeft" class="tbtn" type="button" data-btn="left"><span class="tb-ico">◀</span><span class="tb-lbl">左转</span></button>
@@ -1222,6 +1410,7 @@
 <script src="js/fx.js"></script>
 <script src="js/drift_sfx.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/radio.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/main.js"></script>
 </body>
