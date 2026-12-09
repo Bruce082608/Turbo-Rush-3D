@@ -167,7 +167,7 @@
     mute:         ['KeyM'],
     music:        ['KeyN'],
     radioStation: ['BracketLeft'],
-    radioNext:    ['BracketRight'],
+    radioNext:    ['Tab', 'BracketRight'],
     fps:          ['KeyF']
   };
 
@@ -195,7 +195,7 @@
         mute:         ['KeyM'],
         music:        ['KeyN'],
         radioStation: ['BracketLeft'],
-        radioNext:    ['BracketRight'],
+        radioNext:    ['Tab', 'BracketRight'],
         fps:          ['KeyF']
       }
     },
@@ -218,7 +218,7 @@
         mute:         ['KeyM'],
         music:        ['KeyN'],
         radioStation: ['BracketLeft'],
-        radioNext:    ['BracketRight'],
+        radioNext:    ['Tab', 'BracketRight'],
         fps:          ['KeyF']
       }
     }
@@ -355,6 +355,10 @@
             const cleaned = raw[k].filter((c) => typeof c === 'string' && c.length > 0).slice(0, 3);
             if (cleaned.length) def[k] = cleaned;
           }
+        }
+        if (def.radioNext.length === 1 && def.radioNext[0] === 'BracketRight') {
+          const tabUsed = Object.keys(def).some((k) => k !== 'radioNext' && def[k].includes('Tab'));
+          if (!tabUsed) def.radioNext = ['Tab', 'BracketRight'];
         }
       } catch (_) { /* ignore */ }
       return def;

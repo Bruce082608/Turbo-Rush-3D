@@ -977,7 +977,7 @@
         <div class="rt-artist" id="rtArtist">Cartoon, Jéja</div>
       </div>
       <div class="rt-btns">
-        <button id="rtNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+        <button id="rtNext" class="rp-btn" type="button" title="随机下一首 (Tab)">⏭</button>
         <button id="rtOpen" class="rp-btn" type="button" title="切换电台 ([)">📻</button>
       </div>
     </div>
@@ -1002,7 +1002,7 @@
       <div class="m-utils">
         <button id="menuControlsBtn" class="m-icon-btn" type="button" title="自定义触控与按键布局">🎮 键位</button>
         <button id="menuMuteBtn" class="m-icon-btn" type="button" title="音效开关 (M)">🔊 音效</button>
-        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="打开极速音乐电台 · [ 换台 / ] 切歌 / N 开关">📻 电台</button>
+        <button id="menuMusicBtn" class="m-icon-btn" type="button" title="打开极速音乐电台 · [ 换台 / Tab 切歌 / N 开关">📻 电台</button>
         <button id="menuFsBtn" class="m-icon-btn" type="button" title="切换全屏 (F11 / Alt+Enter)">⛶ 全屏游戏</button>
       </div>
     </header>
@@ -1015,7 +1015,7 @@
         </div>
         <div class="rp-btns">
           <button id="rpPrev" class="rp-btn" type="button" title="上一首">⏮</button>
-          <button id="rpNext" class="rp-btn" type="button" title="随机下一首 (])">⏭</button>
+          <button id="rpNext" class="rp-btn" type="button" title="随机下一首 (Tab)">⏭</button>
           <button id="rpOpen" class="rp-btn" type="button" title="选择电台与歌曲">📻</button>
           <button id="rpToggle" class="rp-btn" type="button" title="背景音乐开关 (N)">🔊</button>
         </div>
@@ -1242,7 +1242,7 @@
               <table class="keys"><tbody id="kbBindTable"></tbody></table>
               <div class="kb-static-note">
                 <kbd>鼠标拖动</kbd> / <kbd>滚轮</kbd> 环绕缩放（<kbd>双击</kbd>回正） · 触屏车库支持单指旋转与双指缩放<br>
-                全部驾驶与系统快捷键均可在上方自定义 · <kbd>[</kbd> 换电台 · <kbd>]</kbd> 切歌 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
+                全部驾驶与系统快捷键均可在上方自定义 · <kbd>[</kbd> 换电台 · <kbd>Tab</kbd> 随机切歌 · <kbd>F11</kbd>/<kbd>Alt</kbd>+<kbd>Enter</kbd> 全屏 · <kbd>Q</kbd><kbd>E</kbd>/<kbd>1-5</kbd> 菜单切页
               </div>
             </div>
             <div class="guide-box">
@@ -1251,7 +1251,7 @@
                 <div class="tip-card"><b>拉力序列式手动挡 (MT)</b>采用真实 WRC 序列顺序 <kbd>R</kbd>-<kbd>N</kbd>-<kbd>1</kbd>…<kbd>6</kbd>：<kbd>←</kbd> 退档、<kbd>→</kbd> 升档，松油退档可触发引擎制动；减速后退入 <kbd>R</kbd> 挡踩 <kbd>W</kbd> 即可倒车。</div>
                 <div class="tip-card"><b>漂移集气与出弯喷射</b>入弯前略松油门，按住 <kbd>Space</kbd> 并向弯内打方向；漂移越久氮气充能越多，松开漂移键还会触发出弯小喷加速。</div>
                 <div class="tip-card"><b>赛场道具与淘汰/晋级赛</b>撞击彩色问号箱随机获得道具；淘汰赛中倒计时归零垫底出局；晋级赛（16进8→8进4→4进2→1v1决出冠军）每场仅前一半晋级下一轮。</div>
-                <div class="tip-card"><b>极速英文音乐电台 (5 个频道 · 22 首英文热曲)</b>支持全频混播、Pulse FM、Nitro DnB、Drift Arena 与离线合成器，赛中按 <kbd>[</kbd> 换台、<kbd>]</kbd> 随机切歌，断网自动切换内置合成器。</div>
+                <div class="tip-card"><b>极速英文音乐电台 (5 个频道 · 22 首英文热曲)</b>支持全频混播、Pulse FM、Nitro DnB、Drift Arena 与离线合成器，赛中按 <kbd>[</kbd> 换台、<kbd>Tab</kbd> 随机切歌，断网自动切换内置合成器。</div>
               </div>
               <div class="sub" style="margin-top:12px">进入游戏自动启用音效 · 建议使用 Chrome / Edge 打开</div>
             </div>
@@ -1330,13 +1330,13 @@
     <div class="kb-hint">拖动滑块或点击预设自动启用速度上限 · 最高 300 km/h · Esc 关闭</div>
   </div></div>
 
-  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · ] 切歌</div></div></div>
+  <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · Tab 切歌</div></div></div>
 
   <div id="radioModal" class="overlay hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="radioModalTitle">
     <div class="rad-head">
       <div>
         <h2 id="radioModalTitle">📻 极速电台 · TURBO RADIO</h2>
-        <small>精选 22 首免费英文高能赛车曲目 · 随机混播 · 按 [ 换台 / ] 切歌</small>
+        <small>精选 22 首免费英文高能赛车曲目 · 随机混播 · 按 [ 换台 / Tab 切歌</small>
       </div>
       <div class="rad-head-tools">
         <button id="radShuffleToggle" class="m-btn-sec" type="button">🔀 随机播放：开</button>
@@ -1359,7 +1359,7 @@
         <div class="rad-trans">
           <button id="radPrevBtn" type="button" title="上一首">⏮</button>
           <button id="radPlayBtn" class="pri" type="button" title="开启 / 关闭音乐 (N)">⏸</button>
-          <button id="radNextBtn" type="button" title="随机下一首 (])">⏭</button>
+          <button id="radNextBtn" type="button" title="随机下一首 (Tab)">⏭</button>
         </div>
         <label class="rad-vol"><span>音量</span><input id="radVol" type="range" min="0" max="100" value="48"><b id="radVolVal">48%</b></label>
       </div>

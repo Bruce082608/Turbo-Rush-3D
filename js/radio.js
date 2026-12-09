@@ -163,10 +163,10 @@
     queue = list;
   }
 
-  function pickNextTrack() {
+  function pickNextTrack(forceRandom) {
     const list = getStationTracks(prefs.stationId);
     if (!list.length) return null;
-    if (prefs.shuffle) {
+    if (forceRandom || prefs.shuffle) {
       const avoidId = currentTrack ? currentTrack.id : null;
       if (!queue.length) refillQueue(avoidId);
       let next = queue.shift();
@@ -457,7 +457,7 @@
       return next;
     },
 
-    next(auto) {
+    next(auto, forceRandom) {
       if (!initialized) R.init();
       const st = getStation();
       if (st.type === 'synth') {
@@ -465,7 +465,7 @@
         return null;
       }
       if (!auto) failStreak = 0;
-      const track = pickNextTrack();
+      const track = pickNextTrack(Boolean(forceRandom));
       if (!track) {
         activateSynth(true);
         return null;

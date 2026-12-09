@@ -1162,6 +1162,7 @@
     if (musicBtn) musicBtn.title = `极速音乐电台 · [${first('radioStation')}] 换台 / [${first('radioNext')}] 切歌 / [${first('music')}] 开关`;
     if ($('rpNext')) $('rpNext').title = `随机下一首 (${first('radioNext')})`;
     if ($('rtNext')) $('rtNext').title = `随机下一首 (${first('radioNext')})`;
+    if ($('radNextBtn')) $('radNextBtn').title = `随机下一首 (${first('radioNext')})`;
     if ($('rtOpen')) $('rtOpen').title = `切换电台 (${first('radioStation')})`;
     if ($('rpToggle')) $('rpToggle').title = `背景音乐开关 (${first('music')})`;
     const hintsEl = $('hints');
@@ -1393,7 +1394,16 @@
         if (rActs.includes('mute') && !e.repeat) { Audio.toggleMute(); syncAudioUI(); return; }
         if (rActs.includes('music') && !e.repeat) { Audio.toggleMusic(); syncAudioUI(); return; }
         if (rActs.includes('radioStation') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.nextStation(1); syncAudioUI(); return; }
-        if (rActs.includes('radioNext') && !e.repeat && Radio) { if (!Audio.musicOn) Audio.setMusic(true); Radio.next(false); syncAudioUI(); return; }
+        if (rActs.includes('radioNext')) {
+          e.preventDefault();
+          if (!e.repeat && Radio) {
+            Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+            if (!Audio.musicOn) Audio.setMusic(true);
+            Radio.next(false, true);
+            syncAudioUI();
+          }
+          return;
+        }
         return;
       }
       const ui = activeUiOverlay();
@@ -1410,13 +1420,16 @@
           else showMsg(`📻 ${st.name} (${st.en})`, 'info', 1100);
           return;
         }
-        if (acts.includes('radioNext') && !e.repeat && Radio) {
-          Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
-          if (!Audio.musicOn) Audio.setMusic(true);
-          const tr = Radio.next(false);
-          syncAudioUI();
-          if (ui === 'results') showRadioToast();
-          else showMsg(tr ? `⏭ ${tr.title}` : '⏭ 切换合成器旋律', 'info', 1000);
+        if (acts.includes('radioNext')) {
+          e.preventDefault();
+          if (!e.repeat && Radio) {
+            Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
+            if (!Audio.musicOn) Audio.setMusic(true);
+            const tr = Radio.next(false, true);
+            syncAudioUI();
+            if (ui === 'results') showRadioToast();
+            else showMsg(tr ? `⏭ ${tr.title}` : '⏭ 切换合成器旋律', 'info', 1000);
+          }
           return;
         }
         if (acts.includes('fps') && !e.repeat) { state.showFps = !state.showFps; $('fps').classList.toggle('hidden', !state.showFps); return; }
@@ -1505,6 +1518,7 @@
           }
         }
       }
+      if (acts.includes('radioNext')) e.preventDefault();
       if (acts.length && (e.code === 'AltLeft' || e.code === 'AltRight')) e.preventDefault();
       if (e.repeat) return;
       if (isSpec) {
@@ -1531,7 +1545,7 @@
       if (acts.includes('radioNext') && Radio) {
         Audio.unlock ? Audio.unlock() : (Audio.init && Audio.init());
         if (!Audio.musicOn) Audio.setMusic(true);
-        Radio.next(false);
+        Radio.next(false, true);
         syncAudioUI();
         showRadioToast();
       }
