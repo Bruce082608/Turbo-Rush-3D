@@ -50,6 +50,7 @@
     raceMode: 'race',       // race 竞速赛 | elim 淘汰赛 | qual 晋级赛
     transmission: 'at',     // at 自动挡 | mt 手动挡
     map: 0, randomMap: true, setupFlow: false, lastRandMap: null, laps: 3, diff: 2, colorIdx: 0, carModel: 'gt3', items: true,
+    cheatInfNitro: false, cheatSpeedCapOn: false, cheatSpeedCapKmh: 300,
     time: 0, raceTime: 0, cd: 0, paused: false, cam: 0,
     finishedAt: 0, resultsShown: false, showFps: false, spectate: false, spectateId: -1,
     lapsEff: 3, loading: false,
@@ -78,6 +79,45 @@
     mouseCam.yawT = 0; mouseCam.pitchT = 0; mouseCam.zoomT = 1; mouseCam.idle = 9;
     if (snap) { mouseCam.yaw = 0; mouseCam.pitch = 0; mouseCam.zoom = 1; mouseCam.blend = 0; }
   }
+  const CHEAT_KEY = 'turborush_cheats';
+  (function loadCheats() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CHEAT_KEY) || 'null');
+      if (d && typeof d === 'object') {
+        state.cheatInfNitro = Boolean(d.infNitro);
+        state.cheatSpeedCapOn = Boolean(d.speedCapOn);
+        const kmh = Math.round(Number(d.speedCapKmh));
+        if (isFinite(kmh)) state.cheatSpeedCapKmh = clamp(kmh, 100, 300);
+      }
+    } catch (e) { /* ignore */ }
+  })();
+  function saveCheats() {
+    try {
+      localStorage.setItem(CHEAT_KEY, JSON.stringify({
+        infNitro: Boolean(state.cheatInfNitro),
+        speedCapOn: Boolean(state.cheatSpeedCapOn),
+        speedCapKmh: clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300)
+      }));
+    } catch (e) { /* ignore */ }
+  }
+  function applyPlayerCheats(c) {
+    const tgt = c || player;
+    if (!tgt || !tgt.isPlayer) return;
+    tgt.infiniteNitro = Boolean(state.cheatInfNitro);
+    if (tgt.infiniteNitro) { tgt.nitro = 1; tgt.nitroLock = false; }
+    if (state.cheatSpeedCapOn) {
+      const capKmh = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+      const capMs = capKmh / 3.6;
+      tgt.speedCapMs = capMs;
+      tgt.topFactor = capMs / P.MAX_SPEED;
+      tgt.accFactor = capKmh > 248 ? 1 + ((capKmh - 248) / 248) * 0.85 : 1;
+    } else {
+      tgt.speedCapMs = 0;
+      tgt.topFactor = 1;
+      tgt.accFactor = 1;
+    }
+  }
+
   let bestLapAll = 0;
   const bestKey = () => 'turborush_best_' + Maps.list[state.map].id;
   function loadBest() { bestLapAll = 0; try { bestLapAll = parseFloat(localStorage.getItem(bestKey()) || '0') || 0; } catch (e) { /* ignore */ } }
@@ -331,7 +371,8 @@
       c.ai = null; c.yawFactor = 1; c.topFactor = 1; c.accFactor = 1;
       c.manual = Boolean(c.isPlayer && state.transmission === 'mt');
       c.gear = 1; c.shiftCutT = 0; c.shiftDir = 0; c.shiftSeq = 0; c._pendingShiftEvt = 0; c._neutralHintAt = 0;
-      if (!c.isPlayer) Ph.makeAI(c, c.rosterSkill, diff);
+      if (c.isPlayer) applyPlayerCheats(c);
+      else Ph.makeAI(c, c.rosterSkill, diff);
     });
     headLook.yaw = 0;
     Audio.resetBox && Audio.resetBox();
@@ -764,8 +805,106 @@
     if (sub) sub.textContent = n ? `已自定义 ${n} 位 · 修改名字 ›` : '自定义对手名字 ›';
   }
 
+  /* ---------------- 作弊选项:无限氮气 & 自调速度上限 ---------------- */
+  function cheatsOpen() { const el = $('cheatModal'); return Boolean(el && !el.classList.contains('hidden')); }
+  function refreshCheatChip() {
+    const btn = $('lobbyCheatBtn'), val = $('lobbyCheatVal'), sub = $('lobbyCheatSub');
+    if (!btn || !val || !sub) return;
+    const inf = Boolean(state.cheatInfNitro);
+    const spdOn = Boolean(state.cheatSpeedCapOn);
+    const spd = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+    btn.classList.toggle('active', inf || spdOn);
+    if (!inf && !spdOn) {
+      val.textContent = '未开启';
+      sub.textContent = '无限氮气 / 速度上限 ›';
+    } else if (inf && spdOn) {
+      val.textContent = `无限氮气 · ${spd} km/h`;
+      sub.textContent = '两项作弊已激活 ›';
+    } else if (inf) {
+      val.textContent = '无限氮气 · 开';
+      sub.textContent = '速度上限：原厂默认 ›';
+    } else {
+      val.textContent = `限速 ${spd} km/h`;
+      sub.textContent = '无限氮气：关 · 点击调整 ›';
+    }
+  }
+  function syncCheatUI() {
+    const inf = Boolean(state.cheatInfNitro);
+    const spdOn = Boolean(state.cheatSpeedCapOn);
+    const spd = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+    if ($('cheatInfNitroCard')) $('cheatInfNitroCard').classList.toggle('on', inf);
+    if ($('cheatInfNitroBtn')) {
+      $('cheatInfNitroBtn').textContent = inf ? '已开启' : '已关闭';
+      $('cheatInfNitroBtn').classList.toggle('on', inf);
+    }
+    if ($('cheatSpeedCapCard')) $('cheatSpeedCapCard').classList.toggle('on', spdOn);
+    if ($('cheatSpeedCapBtn')) {
+      $('cheatSpeedCapBtn').textContent = spdOn ? '已开启' : '原厂默认';
+      $('cheatSpeedCapBtn').classList.toggle('on', spdOn);
+    }
+    if ($('cheatSpeedRange')) $('cheatSpeedRange').value = String(spd);
+    if ($('cheatSpeedVal')) {
+      $('cheatSpeedVal').textContent = spdOn ? `${spd} KM/H` : `默认 (${spd})`;
+      $('cheatSpeedVal').classList.toggle('off', !spdOn);
+    }
+    const presets = $('cheatSpeedPresets');
+    if (presets) {
+      presets.querySelectorAll('button[data-spd]').forEach((b) => {
+        b.classList.toggle('sel', spdOn && parseInt(b.dataset.spd, 10) === spd);
+      });
+    }
+    refreshCheatChip();
+  }
+  function openCheatsModal() {
+    if (!$('cheatModal')) return;
+    syncCheatUI();
+    $('cheatModal').classList.remove('hidden');
+    const b = $('cheatInfNitroBtn');
+    if (b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function closeCheatsModal() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if ($('cheatModal')) $('cheatModal').classList.add('hidden');
+    refreshCheatChip();
+    const b = $('lobbyCheatBtn');
+    if (state.mode === 'menu' && b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function buildCheatsUI() {
+    if ($('lobbyCheatBtn')) $('lobbyCheatBtn').onclick = openCheatsModal;
+    if ($('cheatDoneBtn')) $('cheatDoneBtn').onclick = closeCheatsModal;
+    if ($('cheatModal')) $('cheatModal').addEventListener('pointerdown', (e) => { if (e.target === $('cheatModal')) closeCheatsModal(); });
+    if ($('cheatInfNitroBtn')) $('cheatInfNitroBtn').onclick = () => {
+      state.cheatInfNitro = !state.cheatInfNitro;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI(); syncControlHints();
+    };
+    if ($('cheatSpeedCapBtn')) $('cheatSpeedCapBtn').onclick = () => {
+      state.cheatSpeedCapOn = !state.cheatSpeedCapOn;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI();
+    };
+    if ($('cheatSpeedRange')) $('cheatSpeedRange').addEventListener('input', (e) => {
+      state.cheatSpeedCapKmh = clamp(parseInt(e.target.value, 10) || 300, 100, 300);
+      state.cheatSpeedCapOn = true;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI();
+    });
+    if ($('cheatSpeedPresets')) {
+      $('cheatSpeedPresets').querySelectorAll('button[data-spd]').forEach((b) => {
+        b.onclick = () => {
+          state.cheatSpeedCapKmh = clamp(parseInt(b.dataset.spd, 10) || 300, 100, 300);
+          state.cheatSpeedCapOn = true;
+          saveCheats(); applyPlayerCheats(player); syncCheatUI();
+        };
+      });
+    }
+    if ($('cheatResetBtn')) $('cheatResetBtn').onclick = () => {
+      state.cheatInfNitro = false; state.cheatSpeedCapOn = false; state.cheatSpeedCapKmh = 300;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI(); syncControlHints();
+    };
+    syncCheatUI();
+  }
+
   function refreshLobbySummary() {
     refreshRivalChip();
+    refreshCheatChip();
     const m = Maps.list[state.map];
     const meta = mapMeta[state.map] || { lengthKm: (Track.L / 1000).toFixed(2) };
     const imgEl = $('lobbyTrackImg');
@@ -932,6 +1071,7 @@
     if ($('rivalDoneBtn')) $('rivalDoneBtn').onclick = closeRivals;
     if ($('rivalResetBtn')) $('rivalResetBtn').onclick = resetRivalNames;
     if ($('rivals')) $('rivals').addEventListener('pointerdown', (e) => { if (e.target === $('rivals')) closeRivals(); });
+    buildCheatsUI();
     document.querySelectorAll('.m-back-lobby').forEach((b) => { b.onclick = () => { state.setupFlow = false; setMenuTab('lobby'); }; });
     document.querySelectorAll('.m-step[data-tab]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.tab); });
     document.querySelectorAll('.m-step-prev[data-goto]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.goto); });
@@ -1013,7 +1153,7 @@
     const itemKeyEl = document.querySelector('#itembox .key');
     if (itemKeyEl) itemKeyEl.textContent = first('item');
     const nHintEl = $('nHint');
-    if (nHintEl) nHintEl.textContent = `漂移充能 · [${first('nitro')}] 喷射`;
+    if (nHintEl) nHintEl.textContent = state.cheatInfNitro ? `无限氮气 ∞ · [${first('nitro')}] 喷射` : `漂移充能 · [${first('nitro')}] 喷射`;
     const resumeEl = $('resumeBtn');
     if (resumeEl) resumeEl.textContent = `继续 (${first('pause')})`;
     const muteBtn = $('menuMuteBtn');
@@ -1051,6 +1191,7 @@
     if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
     $('flash').classList.remove('on'); $('pause').classList.add('hidden');
+    if ($('cheatModal')) $('cheatModal').classList.add('hidden');
     if ($('radioToast')) $('radioToast').classList.remove('show');
     if ($('radioModal')) $('radioModal').classList.add('hidden');
     radioOpenedFromPause = false;
@@ -1240,6 +1381,10 @@
           const ins = [...document.querySelectorAll('#rivalList input')], k = ins.indexOf(e.target);
           if (k >= 0 && k < ins.length - 1) { ins[k + 1].focus(); ins[k + 1].select(); } else closeRivals();
         }
+        return;
+      }
+      if (cheatsOpen()) {
+        if (e.code === 'Escape') { e.preventDefault(); closeCheatsModal(); }
         return;
       }
       if (radioOpen()) {
@@ -1568,7 +1713,7 @@
 
   function resetPlayer() {
     Ph.resetOnTrack(player, 0);
-    player.nitro = Math.max(0, player.nitro - 0.15);
+    player.nitro = player.infiniteNitro ? 1 : Math.max(0, player.nitro - 0.15);
     player.stunT = 0; player.recoverT = 0;
     showMsg('已复位', 'info', 800);
   }
@@ -2623,7 +2768,7 @@
     const nf = $('nfill'), np = Math.round(p.nitro * 100);
     if (hudCache.np !== np) { hudCache.np = np; nf.style.width = np + '%'; }
     const nb = $('nitrobox');
-    nb.classList.toggle('active', p.nitroOn); nb.classList.toggle('ready', !p.nitroOn && p.nitro > 0.98);
+    nb.classList.toggle('active', p.nitroOn); nb.classList.toggle('ready', !p.nitroOn && p.nitro > 0.98); nb.classList.toggle('inf', Boolean(p.infiniteNitro));
     // 排名/圈数
     setText('posNum', String(p.rank || 1)); setText('posSuf', ordinal(p.rank || 1));
     setText('posTot', String(elim && !p.out ? alive : cars.length));
@@ -2721,7 +2866,7 @@
   window.__game = {
     Q, frame, advance(sec, hz) { hz = hz || 30; const n = Math.round(sec * hz); for (let i = 0; i < n; i++) frame(1 / hz, false); frame(1 / 240, true); },
     state, keys, touch, get controls() { return controls; }, get cars() { return cars; }, get player() { return player; }, get world() { return world; },
-    get cockpit() { return cockpit; }, camera: () => camera, scene: () => scene, renderer: () => renderer, startRace, nextQualRound, qualCut, enterMenu, setMenuTab, setGarageCam, setCarModel, CAR_MODELS: G.CAR_MODELS, doManualShift, resetRace, showResults, Track, loadMap, switchMap, eliminate, Items, createCars, toggleFullscreen
+    get cockpit() { return cockpit; }, camera: () => camera, scene: () => scene, renderer: () => renderer, startRace, nextQualRound, qualCut, enterMenu, setMenuTab, setGarageCam, setCarModel, CAR_MODELS: G.CAR_MODELS, doManualShift, resetRace, showResults, Track, loadMap, switchMap, eliminate, Items, createCars, toggleFullscreen, applyPlayerCheats, openCheatsModal, closeCheatsModal
   };
 
   window.addEventListener('error', (e) => {

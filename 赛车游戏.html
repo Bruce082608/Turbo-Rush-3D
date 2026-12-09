@@ -60,6 +60,10 @@
   #nfill{height:100%;width:0%;border-radius:9px;background:linear-gradient(90deg,#1f8bff,#18c6ff 60%,#b6f3ff);box-shadow:0 0 14px rgba(24,198,255,.8)}
   #nbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.22) 22px 24px)}
   #nitrobox.active #nfill{background:linear-gradient(90deg,#ff7a1f,#ffd23f 60%,#fff);box-shadow:0 0 22px rgba(255,160,40,.95)}
+  #nitrobox.inf{border-color:rgba(56,214,255,.65);box-shadow:0 0 18px rgba(24,198,255,.28)}
+  #nitrobox.inf .top b{color:#7ff0ff}
+  #nitrobox.inf #nfill{background:linear-gradient(90deg,#18c6ff,#7ff0ff 55%,#fff);box-shadow:0 0 16px rgba(56,214,255,.9)}
+  #nitrobox.inf.active #nfill{background:linear-gradient(90deg,#ff7a1f,#ffd23f 60%,#fff);box-shadow:0 0 22px rgba(255,160,40,.95)}
   #nitrobox.active{animation:pulseSide .35s infinite alternate}
   #nitrobox.ready #nfill{animation:glow 1s infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.025)}}
@@ -152,8 +156,8 @@
 
   /* 主页底部悬浮坞 */
   .m-lobby-dock{
-    display:flex;align-items:stretch;gap:14px;padding:12px;border-radius:20px;
-    width:min(1080px,100%);
+    display:flex;align-items:stretch;gap:12px;padding:12px;border-radius:20px;
+    width:min(1180px,100%);
   }
   .m-dock-track{
     flex:1.25 1 280px;display:flex;align-items:center;gap:14px;padding:8px 12px 8px 8px;
@@ -170,13 +174,16 @@
   .m-dock-sub{font-size:12px;color:rgba(255,255,255,.68);margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .m-dock-sub span:last-child{color:#ffb96b;font-weight:600;white-space:nowrap}
 
-  .m-dock-chips{display:flex;gap:10px;flex:1.7 1 420px;min-width:0}
+  .m-dock-chips{display:flex;gap:10px;flex:2.05 1 520px;min-width:0}
   .m-chip-btn{
     flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;
     padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
     background:rgba(255,255,255,.06);color:#fff;text-align:left;cursor:pointer;transition:all .18s;
   }
   .m-chip-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+  #lobbyCheatBtn.active{border-color:rgba(56,214,255,.65);background:linear-gradient(135deg,rgba(24,198,255,.18),rgba(255,138,31,.12));box-shadow:0 0 18px rgba(24,198,255,.2)}
+  #lobbyCheatBtn.active .m-chip-lbl{color:#9ee8ff}
+  #lobbyCheatBtn.active .m-chip-val{color:#ffd59a}
   .m-chip-lbl{font-size:11px;letter-spacing:.18em;color:rgba(255,255,255,.55);text-transform:uppercase}
   .m-chip-val{font:700 15px/1.2 var(--font);display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
   .m-chip-btn{min-width:0;overflow:hidden}.m-chip-sub,.m-chip-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -430,6 +437,40 @@
   .rv-meta b{font-size:12px;color:#ffd59a}.rv-meta small{font-size:10.5px;color:rgba(215,230,250,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rv-row input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 14px var(--font);outline:none}
   .rv-row input::placeholder{color:rgba(255,255,255,.35)}
+  #cheatModal{z-index:32;background:rgba(4,8,16,.52)}
+  #cheatModal .card{
+    width:min(560px,94vw);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:22px 26px;border-radius:22px;background:rgba(12,18,34,.90);border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);scrollbar-width:thin;
+  }
+  .cheat-list{display:flex;flex-direction:column;gap:12px}
+  .cheat-item{padding:14px 16px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:border-color .16s,background .16s}
+  .cheat-item.on{border-color:rgba(56,214,255,.52);background:rgba(24,198,255,.09)}
+  .cheat-row-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cheat-info b{display:block;font-size:15.5px;color:#fff}
+  .cheat-info small{display:block;margin-top:3px;font-size:12px;color:rgba(215,232,255,.7);line-height:1.45}
+  .cheat-toggle{
+    flex-shrink:0;min-width:94px;padding:8px 14px;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:rgba(255,255,255,.84);font:700 13px var(--font);cursor:pointer;transition:all .15s;
+  }
+  .cheat-toggle:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42)}
+  .cheat-toggle.on{
+    background:linear-gradient(180deg,#ffc15f,#ff7a1f);border-color:#ffd9a8;color:#2a1200;
+    box-shadow:0 4px 14px rgba(255,130,30,.38);
+  }
+  .cheat-slider-wrap{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px}
+  .cheat-slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .cheat-slider-head span{font-size:12px;color:rgba(215,232,255,.78)}
+  .cheat-speed-readout{font:italic 900 26px/1 var(--num);color:#7fe7ff;text-shadow:0 0 12px rgba(56,214,255,.35);font-variant-numeric:tabular-nums}
+  .cheat-speed-readout.off{color:rgba(255,255,255,.45);text-shadow:none}
+  .cheat-range{width:100%;height:8px;accent-color:#ff8a1f;cursor:pointer}
+  .cheat-presets{display:flex;gap:7px;flex-wrap:wrap}
+  .cheat-preset{
+    flex:1 1 76px;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06);color:#e8f2ff;font:600 12px var(--font);cursor:pointer;transition:all .14s;
+  }
+  .cheat-preset:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.38)}
+  .cheat-preset.sel{background:rgba(56,210,255,.22);border-color:rgba(56,210,255,.72);color:#9ee8ff}
   #pause .card{padding:26px 34px;border-radius:20px;background:rgba(12,18,34,.8);border:1px solid rgba(255,255,255,.2);text-align:center}
   #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:8px}
   .pause-radio-now{font-size:12.5px;color:#9ee8ff;margin-bottom:8px;opacity:.92}
@@ -845,7 +886,6 @@
     .m-dock-track{flex:none;padding:6px 10px 6px 6px}
     .m-dock-thumb{width:84px;height:48px}
     .m-dock-chips{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .m-dock-chips .m-chip-btn:last-child{grid-column:1 / -1}
     .m-chip-btn{padding:7px 9px}
     #startBtn{min-width:0;width:100%;padding:11px 16px;font-size:19px}
     .m-panel{padding:12px 12px;max-height:calc(100dvh - 122px - var(--sat) - var(--sab));border-radius:16px}
@@ -1010,6 +1050,11 @@
               <span class="m-chip-lbl">对手阵容</span>
               <span class="m-chip-val" id="lobbyRivalVal">本场 7 名对手</span>
               <span class="m-chip-sub" id="lobbyRivalSub">自定义对手名字 ›</span>
+            </button>
+            <button id="lobbyCheatBtn" class="m-chip-btn" type="button" title="开启无限氮气或自定义玩家速度上限">
+              <span class="m-chip-lbl">作弊选项</span>
+              <span class="m-chip-val" id="lobbyCheatVal">未开启</span>
+              <span class="m-chip-sub" id="lobbyCheatSub">无限氮气 / 速度上限 ›</span>
             </button>
           </div>
           <button id="startBtn" type="button"><span>开 始 比 赛</span><small>选赛道 · 赛事 · 座驾</small></button>
@@ -1244,6 +1289,45 @@
     <div id="rivalList" class="rv-list"></div>
     <div class="btns"><button id="rivalResetBtn" type="button">恢复默认</button><button class="pri" id="rivalDoneBtn" type="button">完成</button></div>
     <div class="kb-hint">Tab / Enter 下一位 · Esc 关闭</div>
+  </div></div>
+
+  <div id="cheatModal" class="overlay hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+    <div class="rv-head"><h2 id="cheatTitle">⚡ 作弊选项 · CHEATS</h2><small>仅对玩家座驾生效 · 自动保存配置</small></div>
+    <div class="cheat-list">
+      <div id="cheatInfNitroCard" class="cheat-item">
+        <div class="cheat-row-top">
+          <div class="cheat-info">
+            <b>无限氮气 (Infinite Nitro)</b>
+            <small>氮气槽始终保持 100% 满格，按喷射键可无限持续释放氮气</small>
+          </div>
+          <button id="cheatInfNitroBtn" class="cheat-toggle" type="button">已关闭</button>
+        </div>
+      </div>
+      <div id="cheatSpeedCapCard" class="cheat-item">
+        <div class="cheat-row-top">
+          <div class="cheat-info">
+            <b>自定义速度上限 (最大 300 km/h)</b>
+            <small>自由调节玩家车辆极速上限（含氮气喷射上限），范围 100 - 300 km/h</small>
+          </div>
+          <button id="cheatSpeedCapBtn" class="cheat-toggle" type="button">原厂默认</button>
+        </div>
+        <div class="cheat-slider-wrap">
+          <div class="cheat-slider-head">
+            <span>目标速度上限 (100 - 300 km/h)</span>
+            <b id="cheatSpeedVal" class="cheat-speed-readout">300 KM/H</b>
+          </div>
+          <input id="cheatSpeedRange" class="cheat-range" type="range" min="100" max="300" step="1" value="300">
+          <div class="cheat-presets" id="cheatSpeedPresets">
+            <button class="cheat-preset" type="button" data-spd="180">180 km/h</button>
+            <button class="cheat-preset" type="button" data-spd="248">248 原厂</button>
+            <button class="cheat-preset" type="button" data-spd="280">280 km/h</button>
+            <button class="cheat-preset" type="button" data-spd="300">300 MAX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btns"><button id="cheatResetBtn" type="button">全部关闭</button><button class="pri" id="cheatDoneBtn" type="button">完成</button></div>
+    <div class="kb-hint">拖动滑块或点击预设自动启用速度上限 · 最高 300 km/h · Esc 关闭</div>
   </div></div>
 
   <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · ] 切歌</div></div></div>
@@ -2180,8 +2264,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       x: 0, y: 0, z: 0, heading: 0, slope: 0, vx: 0, vz: 0, yawRate: 0, steer: 0,
       vf: 0, vl: 0, speed: 0, slip: 0,
       grip: P.GRIP, drift: false, driftTime: 0, driftPrev: false, boostT: 0,
-      nitro: 0.35, nitroOn: false, nitroLock: false,
-      topFactor: 1, accFactor: 1, yawFactor: 1,
+      nitro: 0.35, nitroOn: false, nitroLock: false, infiniteNitro: false,
+      topFactor: 1, accFactor: 1, yawFactor: 1, speedCapMs: 0,
       manual: false, gear: 1, shiftCutT: 0, shiftDir: 0, shiftSeq: 0, rpm: 1000,
       // 道具状态:打滑(stunT)、减速(slowT)、涡轮(turboT)、护盾(shieldT)、回正(recoverT)
       stunT: 0, stunDur: 1, spinDir: 1, spinMag: 7, slowT: 0, turboT: 0, shieldT: 0, recoverT: 0,
@@ -2270,10 +2354,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     vl = c.vx * cosH - c.vz * sinH;
 
     // ---- 氮气 ----
+    if (c.infiniteNitro) {
+      c.nitro = 1;
+      c.nitroLock = false;
+    }
     const wantN = !locked && !stunned && inp.nitro && c.nitro > 0 && !c.nitroLock && vf > 2;
     if (!inp.nitro) c.nitroLock = false;
     c.nitroOn = wantN;
-    if (c.nitroOn) {
+    if (c.nitroOn && !c.infiniteNitro) {
       c.nitro -= P.NITRO_USE * dt;
       if (c.nitro <= 0) { c.nitro = 0; c.nitroOn = false; c.nitroLock = true; }
     }
@@ -2285,6 +2373,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (c.turboT > 0) { vmaxMul = Math.max(vmaxMul, P.TURBO_VMAX); accMul = Math.max(accMul, P.TURBO_ACC); }
     if (c.boostT > 0) { vmaxMul = Math.max(vmaxMul, 1.10); accMul = Math.max(accMul, 1.5); }
     let vmax = P.MAX_SPEED * c.topFactor * vmaxMul;
+    if (c.speedCapMs > 0) vmax = Math.min(vmax, c.speedCapMs);
     if (c.slowT > 0) vmax *= P.SLOW_MUL;
     if (c.onGrass) vmax *= 0.6;
     let acc = P.ACCEL * c.accFactor * (c.drift ? 0.6 : 1) * accMul;
@@ -2295,7 +2384,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else { vf = Math.max(-P.REVERSE_MAX, vf - P.REVERSE_ACC * brake * dt); }
       } else if (throttle > 0.01) {
         if (vf < 0) vf = Math.min(0, vf + P.BRAKE * dt);        // 倒车时踩油门先刹停
-        else if (vf < vmax) vf += acc * throttle * Math.max(0, 1 - vf / vmax) * dt;
+        else if (vf < vmax) {
+          const effTarget = c.speedCapMs > 0 ? vmax * 1.08 : vmax;
+          vf = Math.min(vmax, vf + acc * throttle * Math.max(0, 1 - vf / effTarget) * dt);
+        }
       } else {
         const c0 = P.COAST + vf * 0.05;
         if (vf > 0) vf = Math.max(0, vf - c0 * dt); else if (vf < 0) vf = Math.min(0, vf + c0 * dt);
@@ -2349,7 +2441,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } else if (throttle > 0.01) {
           if (vf < 0) vf = Math.min(0, vf + P.BRAKE * dt);
           else if (c.shiftCutT <= 0 && vf < Math.min(vmax, effTop * 1.005)) {
-            vf += acc * torqueMul * throttle * Math.max(0.18, 1 - vf / (vmax * 1.15)) * dt;
+            const nextVf = vf + acc * torqueMul * throttle * Math.max(0.18, 1 - vf / (vmax * 1.15)) * dt;
+            vf = c.speedCapMs > 0 ? Math.min(vmax, nextVf) : nextVf;
           }
         } else {
           const c0 = P.COAST + vf * 0.05;
@@ -2365,7 +2458,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const fwdSlope = c.slope * (sinH * (c.trk.tx || 0) + cosH * (c.trk.tz || 1));
       vf -= fwdSlope * 8.5 * dt;
     }
-    if (vf > vmax) vf -= (vf - vmax) * Math.min(1, (c.slowT > 0 ? 2.4 : 1.6) * dt);
+    if (vf > vmax) vf -= (vf - vmax) * Math.min(1, (c.slowT > 0 ? 2.4 : c.speedCapMs > 0 ? 3.5 : 1.6) * dt);
     if (c.onGrass) vf -= vf * 0.75 * dt;
     if (stunned) vf -= vf * 0.85 * dt;
     c.brakeLight = brake > 0.05 && vf > 0.5 ? 1 : 0;
@@ -7886,6 +7979,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       sunstrip: null, glare: null
     };
     const envMats = [M.carbon, M.cage, M.alloy, M.paint];
+    M.paintDouble = M.paint.clone();
+    M.paintDouble.side = THREE.DoubleSide;
+    envMats.push(M.paintDouble);
 
     /* ---------- 仪表盘(画布,实时刷新) ---------- */
     const cl = document.createElement('canvas'); cl.width = 768; cl.height = 288;
@@ -7989,6 +8085,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const dashTop = box(1.96, 0.30, 0.46, 0, 0.78, 0.84, M.carbon, -0.17); root3.add(dashTop);                 // 顶面 z≈0.62~1.06
     const dashFace = box(1.96, 0.40, 0.04, 0, 0.58, 0.65, M.dash, -0.0); root3.add(dashFace);                   // 面向驾驶员的下部
     const knee = box(1.96, 0.04, 0.9, 0, 0.50, 0.30, M.dashLo); root3.add(knee);                                // 脚部空间(深色)
+    const firewall = box(2.04, 0.56, 0.34, 0, 0.68, 1.00, M.dashLo); root3.add(firewall);                       // 前围防火墙(彻底封死仪表台与机盖之间缝隙)
     // 位置1: 左侧数字速度计 (方向盘左侧台面)
     const speedPod = new THREE.Group();
     speedPod.position.set(0.69, 0.968, 0.72);
@@ -8034,16 +8131,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const v = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 20), ventMat); v.rotation.x = Math.PI / 2 - 0.2; v.position.set(vx, 0.915, 0.80); root3.add(v);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.006, 8, 24), M.alloy); ring.rotation.x = -0.2; ring.position.set(vx, 0.925, 0.785); root3.add(ring);
     }
-    // 门板 / 立柱 / 车顶
-    const doorL = box(0.20, 0.50, 1.8, 0.88, 0.66, 0.05, M.panel); root3.add(doorL);                           // 门板顶 y≈0.91
-    const doorLtop = box(0.07, 0.03, 1.8, 0.97, 0.915, 0.05, M.dash); root3.add(doorLtop);
-    const doorR = box(0.20, 0.50, 1.8, -0.88, 0.66, 0.05, M.panel); root3.add(doorR);
+    // 门板 / 窗台车漆肩线 / 立柱 / 车顶(向前延伸并与前翼子板/防火墙无缝衔接)
+    const doorL = box(0.20, 0.52, 1.94, 0.88, 0.68, 0.11, M.panel); root3.add(doorL);                           // 门板顶 y≈0.94, 延伸至 z=1.08
+    const doorLtop = box(0.08, 0.032, 1.94, 0.96, 0.945, 0.11, M.dash); root3.add(doorLtop);
+    const doorR = box(0.20, 0.52, 1.94, -0.88, 0.68, 0.11, M.panel); root3.add(doorR);
+    const doorRtop = box(0.08, 0.032, 1.94, -0.96, 0.945, 0.11, M.dash); root3.add(doorRtop);
+    root3.add(box(0.06, 0.055, 1.92, 0.985, 0.942, 0.12, M.paint));                                             // 左侧车门外沿车漆肩线
+    root3.add(box(0.06, 0.055, 1.92, -0.985, 0.942, 0.12, M.paint));                                            // 右侧车门外沿车漆肩线
     const roofL = box(1.96, 0.03, 1.3, 0, 1.455, -0.18, M.roof); root3.add(roofL);
     const header = box(1.96, 0.075, 0.075, 0, 1.425, 0.50, M.roof, 0.25); root3.add(header);
-    // A 柱 + 防滚架
-    const aL0 = new V3(0.93, 1.00, 0.98), aL1 = new V3(0.80, 1.42, 0.50);
-    const aR0 = new V3(-0.93, 1.00, 0.98), aR1 = new V3(-0.80, 1.42, 0.50);
+    // A 柱(深埋入窗台与翼子板根部) + 根部三角饰板 + 防滚架
+    const aL0 = new V3(0.93, 0.90, 1.03), aL1 = new V3(0.80, 1.42, 0.50);
+    const aR0 = new V3(-0.93, 0.90, 1.03), aR1 = new V3(-0.80, 1.42, 0.50);
     root3.add(tube(aL0, aL1, 0.036, M.roof, 12)); root3.add(tube(aR0, aR1, 0.036, M.roof, 12));
+    root3.add(box(0.045, 0.12, 0.20, 0.935, 0.99, 0.945, M.dashLo, 0.22));
+    root3.add(box(0.045, 0.12, 0.20, -0.935, 0.99, 0.945, M.dashLo, 0.22));
     root3.add(tube(new V3(0.90, 0.98, 0.80), new V3(0.90, 0.99, -0.55), 0.016, M.cage, 10));            // 门内防撞杆(窗台上沿)
     root3.add(tube(new V3(0.0, 1.40, 0.47), new V3(0.0, 1.42, -0.5), 0.016, M.cage, 10));               // 顶部纵梁
     // 风挡遮阳带(顶部渐变深色)
@@ -8056,13 +8158,45 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const glare = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map: glareTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.55 }));
     glare.position.set(-0.1, 1.17, 0.78); glare.lookAt(EYE); root3.add(glare);
 
-    /* ---------- 引擎盖(车漆色 + 白色条纹 + 进气口 + 固定扣) ---------- */
-    // 高度函数:中线略低、两侧翼子板隆起(“发力”造型,也让引擎盖在驾驶视角里更容易被看到)
-    const HOOD_Z0 = 1.00, HOOD_L = 1.30;
-    function hoodHalf(v) { return 0.93 - 0.26 * Math.pow(v, 1.2); }
-    function hoodY(u, v) { v = Math.max(0, Math.min(1, v)); return 0.992 - 0.085 * v - 0.012 * (1 - Math.abs(u)) * (1 - Math.abs(u)) + 0.075 * Math.pow(Math.abs(u), 3) + 0.010 * Math.sin(v * 3.14159); }
+    /* ---------- 前围雨刮盖板 + 一体化封闭 3D 引擎盖与前翼子板 ---------- */
+    const HOOD_Z0 = 0.96, HOOD_L = 1.40;
+    function sstep(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function hoodHalf(v) { return 0.96 - 0.22 * Math.pow(v, 1.25); }
+    function hoodY(u, v) {
+      v = Math.max(0, Math.min(1, v));
+      const au = Math.abs(u);
+      const base = 0.962 + 0.024 * sstep(0, 0.16, v) - 0.125 * Math.pow(v, 1.08);
+      const dome = 0.016 * Math.pow(Math.max(0, 1 - (au / 0.42) * (au / 0.42)), 1.6) * sstep(0.05, 0.25, v) * (1 - 0.65 * v);
+      const fenderLat = sstep(0.58, 0.88, au) * (1 - 0.35 * sstep(0.90, 1.0, au));
+      const fenderLong = 0.22 + 0.78 * Math.sin(Math.pow(v, 0.82) * Math.PI);
+      const fender = 0.052 * fenderLat * fenderLong;
+      const edgeRoll = -0.022 * sstep(0.91, 1.0, au);
+      const noseDrop = -0.030 * sstep(0.86, 1.0, v);
+      return base + dome + fender + edgeRoll + noseDrop;
+    }
     function flipUp(geo) { const idx = geo.index.array; for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } geo.computeVertexNormals(); }
-    const hoodGeo = new THREE.PlaneGeometry(1, 1, 24, 18);
+
+    // 前挡风玻璃下沿集水盖板(衔接仪表台顶面与引擎盖后缘,彻底消除底盘悬空感)
+    const cowlGeo = new THREE.PlaneGeometry(1, 1, 24, 4);
+    {
+      const p = cowlGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2, t = Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const au = Math.abs(u);
+        const z = 0.90 + t * 0.16;
+        const yDash = 0.944 + 0.018 * sstep(0.65, 0.95, au);
+        const yLip = 0.966 + 0.014 * sstep(0.60, 0.90, au) - 0.010 * sstep(0.92, 1.0, au);
+        p.setXYZ(i, u * 0.985, yDash + (yLip - yDash) * t, z);
+      }
+      flipUp(cowlGeo);
+    }
+    root3.add(new THREE.Mesh(cowlGeo, M.dashLo));
+    // 低位隐藏式双雨刮臂(贴合盖板,增强挡风玻璃与机盖过渡的真实体量)
+    root3.add(tube(new V3(0.56, 0.972, 1.005), new V3(-0.04, 0.972, 1.035), 0.006, M.dashLo, 6));
+    root3.add(tube(new V3(-0.02, 0.972, 1.005), new V3(-0.62, 0.974, 1.038), 0.006, M.dashLo, 6));
+
+    // 引擎盖 + 一体前翼子板顶壳
+    const hoodGeo = new THREE.PlaneGeometry(1, 1, 32, 22);
     {
       const p = hoodGeo.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -8071,29 +8205,117 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       flipUp(hoodGeo);
     }
-    root3.add(new THREE.Mesh(hoodGeo, M.paint));
-    // 中线白色条纹(沿用引擎盖曲面)
-    const stripeG = new THREE.PlaneGeometry(0.26, 1, 2, 18);
+    root3.add(new THREE.Mesh(hoodGeo, M.paintDouble));
+
+    // 左右前翼子板外侧裙边(与机盖外沿逐点缝合向下包覆至 y=0.50,形成完整实体车体)
+    for (const side of [-1, 1]) {
+      const flankGeo = new THREE.PlaneGeometry(1, 1, 22, 3);
+      const p = flankGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const v = Math.max(0, Math.min(1, p.getX(i) + 0.5));
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(side, v);
+        const topX = side * hoodHalf(v);
+        const archFlare = side * (0.026 * Math.sin(t * Math.PI) - 0.024 * t * t);
+        p.setXYZ(i, topX + archFlare, topY + (0.50 - topY) * t, HOOD_Z0 + v * HOOD_L);
+      }
+      if (side > 0) flipUp(flankGeo); else flankGeo.computeVertexNormals();
+      root3.add(new THREE.Mesh(flankGeo, M.paintDouble));
+    }
+    // 车头前包围下裙(封住机盖最前端)
+    const noseGeo = new THREE.PlaneGeometry(1, 1, 24, 2);
+    {
+      const p = noseGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2;
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(u, 1);
+        p.setXYZ(i, u * hoodHalf(1) * (1 - 0.04 * t), topY + (0.50 - topY) * t, HOOD_Z0 + HOOD_L + 0.03 * Math.sin(t * Math.PI * 0.7));
+      }
+      noseGeo.computeVertexNormals();
+    }
+    root3.add(new THREE.Mesh(noseGeo, M.paintDouble));
+    // 引擎盖后缘立面隔板(向下封至 y=0.70,完全遮蔽防火墙后侧)
+    const rearSkirtGeo = new THREE.PlaneGeometry(1, 1, 24, 1);
+    {
+      const p = rearSkirtGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2;
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(u, 0);
+        p.setXYZ(i, u * hoodHalf(0), topY + (0.70 - topY) * t, HOOD_Z0);
+      }
+      flipUp(rearSkirtGeo);
+    }
+    root3.add(new THREE.Mesh(rearSkirtGeo, M.dashLo));
+
+    // 引擎盖与左右翼子板接缝线(体现独立机盖嵌在车身内的结构层次)
+    for (const su of [-0.66, 0.66]) {
+      const seamG = new THREE.PlaneGeometry(0.011, 1, 1, 20);
+      const p = seamG.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const v = 0.055 + 0.91 * Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const x = su * hoodHalf(v) + p.getX(i);
+        p.setXYZ(i, x, hoodY(x / hoodHalf(v), v) + 0.0018, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(seamG);
+      root3.add(new THREE.Mesh(seamG, M.dashLo));
+    }
+    {
+      const rearGapG = new THREE.PlaneGeometry(1, 0.011, 16, 1);
+      const p = rearGapG.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 1.32;
+        const v = 0.055 + p.getY(i);
+        p.setXYZ(i, u * hoodHalf(v), hoodY(u, v) + 0.0018, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(rearGapG);
+      root3.add(new THREE.Mesh(rearGapG, M.dashLo));
+    }
+
+    // 中线白色条纹(沿用引擎盖曲面,从后接缝起延伸至车头)
+    const stripeG = new THREE.PlaneGeometry(0.26, 1, 4, 22);
     {
       const p = stripeG.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const v = Math.max(0, Math.min(1, p.getY(i) + 0.5)), x = p.getX(i), u = x / hoodHalf(v);
-        p.setXYZ(i, x, hoodY(u, v) + 0.0025, HOOD_Z0 + v * HOOD_L);
+        const v = 0.058 + 0.935 * Math.max(0, Math.min(1, p.getY(i) + 0.5)), x = p.getX(i), u = x / hoodHalf(v);
+        p.setXYZ(i, x, hoodY(u, v) + 0.0022, HOOD_Z0 + v * HOOD_L);
       }
       flipUp(stripeG);
     }
     root3.add(new THREE.Mesh(stripeG, M.white));
-    // 进气口(深色斜槽)与固定扣
+
+    // 进气口(严格贴合引擎盖曲面的散热导风槽与斜向格栅)与固定扣
     const ventHood = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.7, metalness: 0.3 });
-    for (const sx of [-0.40, 0.40]) {
-      const v = 0.45, u = sx / hoodHalf(v), y = hoodY(u, v) + 0.003, z = HOOD_Z0 + v * HOOD_L;
-      const vg = new THREE.PlaneGeometry(0.30, 0.34, 1, 1); vg.rotateX(-Math.PI / 2);
-      const vm = new THREE.Mesh(vg, ventHood); vm.position.set(sx, y, z); vm.rotation.y = sx > 0 ? -0.10 : 0.10; root3.add(vm);
-      for (let k = 0; k < 5; k++) { const sl = box(0.27, 0.005, 0.012, sx, y + 0.004, z - 0.12 + k * 0.06, M.alloy); sl.rotation.y = vm.rotation.y; root3.add(sl); }
+    for (const sx of [-0.36, 0.36]) {
+      const vg = new THREE.PlaneGeometry(0.26, 1, 6, 8);
+      const p = vg.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const vt = Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const v = 0.34 + vt * 0.26;
+        const x = sx + p.getX(i) + (vt - 0.5) * (sx > 0 ? -0.025 : 0.025);
+        const u = x / hoodHalf(v);
+        p.setXYZ(i, x, hoodY(u, v) + 0.0024, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(vg);
+      root3.add(new THREE.Mesh(vg, ventHood));
+      for (let k = 0; k < 5; k++) {
+        const v = 0.37 + k * 0.05;
+        const lx = sx + (v - 0.47) * (sx > 0 ? -0.096 : 0.096);
+        const u = lx / hoodHalf(v);
+        const y0 = hoodY(u, v) + 0.0055;
+        const dyDz = (hoodY(u, v + 0.01) - hoodY(u, v - 0.01)) / (0.02 * HOOD_L);
+        const sl = box(0.24, 0.005, 0.012, lx, y0, HOOD_Z0 + v * HOOD_L, M.alloy, -Math.atan(dyDz), sx > 0 ? -0.09 : 0.09, 0);
+        root3.add(sl);
+      }
     }
-    for (const [px, pz] of [[-0.62, 1.20], [0.62, 1.20], [-0.46, 2.10], [0.46, 2.10]]) {
+    for (const [px, pz] of [[-0.54, 1.18], [0.54, 1.18], [-0.44, 2.12], [0.44, 2.12]]) {
       const v = (pz - HOOD_Z0) / HOOD_L, u = px / hoodHalf(v);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 10), M.alloy); pin.position.set(px, hoodY(u, v) + 0.004, pz); root3.add(pin);
+      const dyDz = (hoodY(u, v + 0.01) - hoodY(u, v - 0.01)) / (0.02 * HOOD_L);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.010, 10), M.alloy);
+      pin.position.set(px, hoodY(u, v) + 0.003, pz);
+      pin.rotation.x = -Math.atan(dyDz);
+      root3.add(pin);
     }
 
     /* ---------- 方向盘(随输入转动)+ 双手 ---------- */
@@ -8304,12 +8526,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       root3.add(tube(mid, new V3(pos.x - side * 0.04, pos.y - 0.02, pos.z), 0.010, M.mirrorHouse, 8));
       return ledMat;
     }
-    const blindMatL = buildSideMirror(new V3(1.03, 1.045, 0.85), new V3(0.93, 0.96, 0.85), 0.165, 0.100, 0.64, 1.00, 1);
-    const blindMatR = buildSideMirror(new V3(-0.96, 1.115, 1.13), new V3(-0.91, 1.00, 1.02), 0.180, 0.106, 0.00, 0.36, -1);
+    const blindMatL = buildSideMirror(new V3(1.03, 1.045, 0.85), new V3(0.94, 0.96, 0.87), 0.165, 0.100, 0.64, 1.00, 1);
+    const blindMatR = buildSideMirror(new V3(-0.96, 1.115, 1.13), new V3(-0.935, 0.98, 0.97), 0.180, 0.106, 0.00, 0.36, -1);
 
     /* ---------- 对外接口 ---------- */
     function setEnv(env) { for (const m of envMats) { m.envMap = env; m.needsUpdate = true; } }
-    function setColor(hex) { M.paint.color.setHex(hex); M.accent.color.setHex(hex); }
+    function setColor(hex) { M.paint.color.setHex(hex); M.paintDouble.color.setHex(hex); M.accent.color.setHex(hex); }
     const _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _v = new V3();
     let wheelVis = 0, prevGearNum = 0, shiftL = 0, shiftR = 0;
     const stickAnim = { t: 0, dur: 0.32, dir: 0, lastSeq: -1 };
@@ -11379,6 +11601,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     raceMode: 'race',       // race 竞速赛 | elim 淘汰赛 | qual 晋级赛
     transmission: 'at',     // at 自动挡 | mt 手动挡
     map: 0, randomMap: true, setupFlow: false, lastRandMap: null, laps: 3, diff: 2, colorIdx: 0, carModel: 'gt3', items: true,
+    cheatInfNitro: false, cheatSpeedCapOn: false, cheatSpeedCapKmh: 300,
     time: 0, raceTime: 0, cd: 0, paused: false, cam: 0,
     finishedAt: 0, resultsShown: false, showFps: false, spectate: false, spectateId: -1,
     lapsEff: 3, loading: false,
@@ -11407,6 +11630,45 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     mouseCam.yawT = 0; mouseCam.pitchT = 0; mouseCam.zoomT = 1; mouseCam.idle = 9;
     if (snap) { mouseCam.yaw = 0; mouseCam.pitch = 0; mouseCam.zoom = 1; mouseCam.blend = 0; }
   }
+  const CHEAT_KEY = 'turborush_cheats';
+  (function loadCheats() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CHEAT_KEY) || 'null');
+      if (d && typeof d === 'object') {
+        state.cheatInfNitro = Boolean(d.infNitro);
+        state.cheatSpeedCapOn = Boolean(d.speedCapOn);
+        const kmh = Math.round(Number(d.speedCapKmh));
+        if (isFinite(kmh)) state.cheatSpeedCapKmh = clamp(kmh, 100, 300);
+      }
+    } catch (e) { /* ignore */ }
+  })();
+  function saveCheats() {
+    try {
+      localStorage.setItem(CHEAT_KEY, JSON.stringify({
+        infNitro: Boolean(state.cheatInfNitro),
+        speedCapOn: Boolean(state.cheatSpeedCapOn),
+        speedCapKmh: clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300)
+      }));
+    } catch (e) { /* ignore */ }
+  }
+  function applyPlayerCheats(c) {
+    const tgt = c || player;
+    if (!tgt || !tgt.isPlayer) return;
+    tgt.infiniteNitro = Boolean(state.cheatInfNitro);
+    if (tgt.infiniteNitro) { tgt.nitro = 1; tgt.nitroLock = false; }
+    if (state.cheatSpeedCapOn) {
+      const capKmh = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+      const capMs = capKmh / 3.6;
+      tgt.speedCapMs = capMs;
+      tgt.topFactor = capMs / P.MAX_SPEED;
+      tgt.accFactor = capKmh > 248 ? 1 + ((capKmh - 248) / 248) * 0.85 : 1;
+    } else {
+      tgt.speedCapMs = 0;
+      tgt.topFactor = 1;
+      tgt.accFactor = 1;
+    }
+  }
+
   let bestLapAll = 0;
   const bestKey = () => 'turborush_best_' + Maps.list[state.map].id;
   function loadBest() { bestLapAll = 0; try { bestLapAll = parseFloat(localStorage.getItem(bestKey()) || '0') || 0; } catch (e) { /* ignore */ } }
@@ -11660,7 +11922,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       c.ai = null; c.yawFactor = 1; c.topFactor = 1; c.accFactor = 1;
       c.manual = Boolean(c.isPlayer && state.transmission === 'mt');
       c.gear = 1; c.shiftCutT = 0; c.shiftDir = 0; c.shiftSeq = 0; c._pendingShiftEvt = 0; c._neutralHintAt = 0;
-      if (!c.isPlayer) Ph.makeAI(c, c.rosterSkill, diff);
+      if (c.isPlayer) applyPlayerCheats(c);
+      else Ph.makeAI(c, c.rosterSkill, diff);
     });
     headLook.yaw = 0;
     Audio.resetBox && Audio.resetBox();
@@ -12093,8 +12356,106 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (sub) sub.textContent = n ? `已自定义 ${n} 位 · 修改名字 ›` : '自定义对手名字 ›';
   }
 
+  /* ---------------- 作弊选项:无限氮气 & 自调速度上限 ---------------- */
+  function cheatsOpen() { const el = $('cheatModal'); return Boolean(el && !el.classList.contains('hidden')); }
+  function refreshCheatChip() {
+    const btn = $('lobbyCheatBtn'), val = $('lobbyCheatVal'), sub = $('lobbyCheatSub');
+    if (!btn || !val || !sub) return;
+    const inf = Boolean(state.cheatInfNitro);
+    const spdOn = Boolean(state.cheatSpeedCapOn);
+    const spd = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+    btn.classList.toggle('active', inf || spdOn);
+    if (!inf && !spdOn) {
+      val.textContent = '未开启';
+      sub.textContent = '无限氮气 / 速度上限 ›';
+    } else if (inf && spdOn) {
+      val.textContent = `无限氮气 · ${spd} km/h`;
+      sub.textContent = '两项作弊已激活 ›';
+    } else if (inf) {
+      val.textContent = '无限氮气 · 开';
+      sub.textContent = '速度上限：原厂默认 ›';
+    } else {
+      val.textContent = `限速 ${spd} km/h`;
+      sub.textContent = '无限氮气：关 · 点击调整 ›';
+    }
+  }
+  function syncCheatUI() {
+    const inf = Boolean(state.cheatInfNitro);
+    const spdOn = Boolean(state.cheatSpeedCapOn);
+    const spd = clamp(Math.round(Number(state.cheatSpeedCapKmh) || 300), 100, 300);
+    if ($('cheatInfNitroCard')) $('cheatInfNitroCard').classList.toggle('on', inf);
+    if ($('cheatInfNitroBtn')) {
+      $('cheatInfNitroBtn').textContent = inf ? '已开启' : '已关闭';
+      $('cheatInfNitroBtn').classList.toggle('on', inf);
+    }
+    if ($('cheatSpeedCapCard')) $('cheatSpeedCapCard').classList.toggle('on', spdOn);
+    if ($('cheatSpeedCapBtn')) {
+      $('cheatSpeedCapBtn').textContent = spdOn ? '已开启' : '原厂默认';
+      $('cheatSpeedCapBtn').classList.toggle('on', spdOn);
+    }
+    if ($('cheatSpeedRange')) $('cheatSpeedRange').value = String(spd);
+    if ($('cheatSpeedVal')) {
+      $('cheatSpeedVal').textContent = spdOn ? `${spd} KM/H` : `默认 (${spd})`;
+      $('cheatSpeedVal').classList.toggle('off', !spdOn);
+    }
+    const presets = $('cheatSpeedPresets');
+    if (presets) {
+      presets.querySelectorAll('button[data-spd]').forEach((b) => {
+        b.classList.toggle('sel', spdOn && parseInt(b.dataset.spd, 10) === spd);
+      });
+    }
+    refreshCheatChip();
+  }
+  function openCheatsModal() {
+    if (!$('cheatModal')) return;
+    syncCheatUI();
+    $('cheatModal').classList.remove('hidden');
+    const b = $('cheatInfNitroBtn');
+    if (b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function closeCheatsModal() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if ($('cheatModal')) $('cheatModal').classList.add('hidden');
+    refreshCheatChip();
+    const b = $('lobbyCheatBtn');
+    if (state.mode === 'menu' && b && document.body.classList.contains('kb-nav')) b.focus({ preventScroll: true });
+  }
+  function buildCheatsUI() {
+    if ($('lobbyCheatBtn')) $('lobbyCheatBtn').onclick = openCheatsModal;
+    if ($('cheatDoneBtn')) $('cheatDoneBtn').onclick = closeCheatsModal;
+    if ($('cheatModal')) $('cheatModal').addEventListener('pointerdown', (e) => { if (e.target === $('cheatModal')) closeCheatsModal(); });
+    if ($('cheatInfNitroBtn')) $('cheatInfNitroBtn').onclick = () => {
+      state.cheatInfNitro = !state.cheatInfNitro;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI(); syncControlHints();
+    };
+    if ($('cheatSpeedCapBtn')) $('cheatSpeedCapBtn').onclick = () => {
+      state.cheatSpeedCapOn = !state.cheatSpeedCapOn;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI();
+    };
+    if ($('cheatSpeedRange')) $('cheatSpeedRange').addEventListener('input', (e) => {
+      state.cheatSpeedCapKmh = clamp(parseInt(e.target.value, 10) || 300, 100, 300);
+      state.cheatSpeedCapOn = true;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI();
+    });
+    if ($('cheatSpeedPresets')) {
+      $('cheatSpeedPresets').querySelectorAll('button[data-spd]').forEach((b) => {
+        b.onclick = () => {
+          state.cheatSpeedCapKmh = clamp(parseInt(b.dataset.spd, 10) || 300, 100, 300);
+          state.cheatSpeedCapOn = true;
+          saveCheats(); applyPlayerCheats(player); syncCheatUI();
+        };
+      });
+    }
+    if ($('cheatResetBtn')) $('cheatResetBtn').onclick = () => {
+      state.cheatInfNitro = false; state.cheatSpeedCapOn = false; state.cheatSpeedCapKmh = 300;
+      saveCheats(); applyPlayerCheats(player); syncCheatUI(); syncControlHints();
+    };
+    syncCheatUI();
+  }
+
   function refreshLobbySummary() {
     refreshRivalChip();
+    refreshCheatChip();
     const m = Maps.list[state.map];
     const meta = mapMeta[state.map] || { lengthKm: (Track.L / 1000).toFixed(2) };
     const imgEl = $('lobbyTrackImg');
@@ -12261,6 +12622,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if ($('rivalDoneBtn')) $('rivalDoneBtn').onclick = closeRivals;
     if ($('rivalResetBtn')) $('rivalResetBtn').onclick = resetRivalNames;
     if ($('rivals')) $('rivals').addEventListener('pointerdown', (e) => { if (e.target === $('rivals')) closeRivals(); });
+    buildCheatsUI();
     document.querySelectorAll('.m-back-lobby').forEach((b) => { b.onclick = () => { state.setupFlow = false; setMenuTab('lobby'); }; });
     document.querySelectorAll('.m-step[data-tab]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.tab); });
     document.querySelectorAll('.m-step-prev[data-goto]').forEach((b) => { b.onclick = () => setMenuTab(b.dataset.goto); });
@@ -12342,7 +12704,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const itemKeyEl = document.querySelector('#itembox .key');
     if (itemKeyEl) itemKeyEl.textContent = first('item');
     const nHintEl = $('nHint');
-    if (nHintEl) nHintEl.textContent = `漂移充能 · [${first('nitro')}] 喷射`;
+    if (nHintEl) nHintEl.textContent = state.cheatInfNitro ? `无限氮气 ∞ · [${first('nitro')}] 喷射` : `漂移充能 · [${first('nitro')}] 喷射`;
     const resumeEl = $('resumeBtn');
     if (resumeEl) resumeEl.textContent = `继续 (${first('pause')})`;
     const muteBtn = $('menuMuteBtn');
@@ -12380,6 +12742,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if ($('resExpandBtn')) $('resExpandBtn').classList.add('hidden');
     if (controls) controls.syncVisibility(); else $('touch').classList.add('hidden');
     $('flash').classList.remove('on'); $('pause').classList.add('hidden');
+    if ($('cheatModal')) $('cheatModal').classList.add('hidden');
     if ($('radioToast')) $('radioToast').classList.remove('show');
     if ($('radioModal')) $('radioModal').classList.add('hidden');
     radioOpenedFromPause = false;
@@ -12569,6 +12932,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const ins = [...document.querySelectorAll('#rivalList input')], k = ins.indexOf(e.target);
           if (k >= 0 && k < ins.length - 1) { ins[k + 1].focus(); ins[k + 1].select(); } else closeRivals();
         }
+        return;
+      }
+      if (cheatsOpen()) {
+        if (e.code === 'Escape') { e.preventDefault(); closeCheatsModal(); }
         return;
       }
       if (radioOpen()) {
@@ -12897,7 +13264,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function resetPlayer() {
     Ph.resetOnTrack(player, 0);
-    player.nitro = Math.max(0, player.nitro - 0.15);
+    player.nitro = player.infiniteNitro ? 1 : Math.max(0, player.nitro - 0.15);
     player.stunT = 0; player.recoverT = 0;
     showMsg('已复位', 'info', 800);
   }
@@ -13952,7 +14319,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const nf = $('nfill'), np = Math.round(p.nitro * 100);
     if (hudCache.np !== np) { hudCache.np = np; nf.style.width = np + '%'; }
     const nb = $('nitrobox');
-    nb.classList.toggle('active', p.nitroOn); nb.classList.toggle('ready', !p.nitroOn && p.nitro > 0.98);
+    nb.classList.toggle('active', p.nitroOn); nb.classList.toggle('ready', !p.nitroOn && p.nitro > 0.98); nb.classList.toggle('inf', Boolean(p.infiniteNitro));
     // 排名/圈数
     setText('posNum', String(p.rank || 1)); setText('posSuf', ordinal(p.rank || 1));
     setText('posTot', String(elim && !p.out ? alive : cars.length));
@@ -14050,7 +14417,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   window.__game = {
     Q, frame, advance(sec, hz) { hz = hz || 30; const n = Math.round(sec * hz); for (let i = 0; i < n; i++) frame(1 / hz, false); frame(1 / 240, true); },
     state, keys, touch, get controls() { return controls; }, get cars() { return cars; }, get player() { return player; }, get world() { return world; },
-    get cockpit() { return cockpit; }, camera: () => camera, scene: () => scene, renderer: () => renderer, startRace, nextQualRound, qualCut, enterMenu, setMenuTab, setGarageCam, setCarModel, CAR_MODELS: G.CAR_MODELS, doManualShift, resetRace, showResults, Track, loadMap, switchMap, eliminate, Items, createCars, toggleFullscreen
+    get cockpit() { return cockpit; }, camera: () => camera, scene: () => scene, renderer: () => renderer, startRace, nextQualRound, qualCut, enterMenu, setMenuTab, setGarageCam, setCarModel, CAR_MODELS: G.CAR_MODELS, doManualShift, resetRace, showResults, Track, loadMap, switchMap, eliminate, Items, createCars, toggleFullscreen, applyPlayerCheats, openCheatsModal, closeCheatsModal
   };
 
   window.addEventListener('error', (e) => {

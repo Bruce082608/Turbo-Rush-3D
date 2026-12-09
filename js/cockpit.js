@@ -94,6 +94,9 @@
       sunstrip: null, glare: null
     };
     const envMats = [M.carbon, M.cage, M.alloy, M.paint];
+    M.paintDouble = M.paint.clone();
+    M.paintDouble.side = THREE.DoubleSide;
+    envMats.push(M.paintDouble);
 
     /* ---------- 仪表盘(画布,实时刷新) ---------- */
     const cl = document.createElement('canvas'); cl.width = 768; cl.height = 288;
@@ -197,6 +200,7 @@
     const dashTop = box(1.96, 0.30, 0.46, 0, 0.78, 0.84, M.carbon, -0.17); root3.add(dashTop);                 // 顶面 z≈0.62~1.06
     const dashFace = box(1.96, 0.40, 0.04, 0, 0.58, 0.65, M.dash, -0.0); root3.add(dashFace);                   // 面向驾驶员的下部
     const knee = box(1.96, 0.04, 0.9, 0, 0.50, 0.30, M.dashLo); root3.add(knee);                                // 脚部空间(深色)
+    const firewall = box(2.04, 0.56, 0.34, 0, 0.68, 1.00, M.dashLo); root3.add(firewall);                       // 前围防火墙(彻底封死仪表台与机盖之间缝隙)
     // 位置1: 左侧数字速度计 (方向盘左侧台面)
     const speedPod = new THREE.Group();
     speedPod.position.set(0.69, 0.968, 0.72);
@@ -242,16 +246,21 @@
       const v = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 20), ventMat); v.rotation.x = Math.PI / 2 - 0.2; v.position.set(vx, 0.915, 0.80); root3.add(v);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.006, 8, 24), M.alloy); ring.rotation.x = -0.2; ring.position.set(vx, 0.925, 0.785); root3.add(ring);
     }
-    // 门板 / 立柱 / 车顶
-    const doorL = box(0.20, 0.50, 1.8, 0.88, 0.66, 0.05, M.panel); root3.add(doorL);                           // 门板顶 y≈0.91
-    const doorLtop = box(0.07, 0.03, 1.8, 0.97, 0.915, 0.05, M.dash); root3.add(doorLtop);
-    const doorR = box(0.20, 0.50, 1.8, -0.88, 0.66, 0.05, M.panel); root3.add(doorR);
+    // 门板 / 窗台车漆肩线 / 立柱 / 车顶(向前延伸并与前翼子板/防火墙无缝衔接)
+    const doorL = box(0.20, 0.52, 1.94, 0.88, 0.68, 0.11, M.panel); root3.add(doorL);                           // 门板顶 y≈0.94, 延伸至 z=1.08
+    const doorLtop = box(0.08, 0.032, 1.94, 0.96, 0.945, 0.11, M.dash); root3.add(doorLtop);
+    const doorR = box(0.20, 0.52, 1.94, -0.88, 0.68, 0.11, M.panel); root3.add(doorR);
+    const doorRtop = box(0.08, 0.032, 1.94, -0.96, 0.945, 0.11, M.dash); root3.add(doorRtop);
+    root3.add(box(0.06, 0.055, 1.92, 0.985, 0.942, 0.12, M.paint));                                             // 左侧车门外沿车漆肩线
+    root3.add(box(0.06, 0.055, 1.92, -0.985, 0.942, 0.12, M.paint));                                            // 右侧车门外沿车漆肩线
     const roofL = box(1.96, 0.03, 1.3, 0, 1.455, -0.18, M.roof); root3.add(roofL);
     const header = box(1.96, 0.075, 0.075, 0, 1.425, 0.50, M.roof, 0.25); root3.add(header);
-    // A 柱 + 防滚架
-    const aL0 = new V3(0.93, 1.00, 0.98), aL1 = new V3(0.80, 1.42, 0.50);
-    const aR0 = new V3(-0.93, 1.00, 0.98), aR1 = new V3(-0.80, 1.42, 0.50);
+    // A 柱(深埋入窗台与翼子板根部) + 根部三角饰板 + 防滚架
+    const aL0 = new V3(0.93, 0.90, 1.03), aL1 = new V3(0.80, 1.42, 0.50);
+    const aR0 = new V3(-0.93, 0.90, 1.03), aR1 = new V3(-0.80, 1.42, 0.50);
     root3.add(tube(aL0, aL1, 0.036, M.roof, 12)); root3.add(tube(aR0, aR1, 0.036, M.roof, 12));
+    root3.add(box(0.045, 0.12, 0.20, 0.935, 0.99, 0.945, M.dashLo, 0.22));
+    root3.add(box(0.045, 0.12, 0.20, -0.935, 0.99, 0.945, M.dashLo, 0.22));
     root3.add(tube(new V3(0.90, 0.98, 0.80), new V3(0.90, 0.99, -0.55), 0.016, M.cage, 10));            // 门内防撞杆(窗台上沿)
     root3.add(tube(new V3(0.0, 1.40, 0.47), new V3(0.0, 1.42, -0.5), 0.016, M.cage, 10));               // 顶部纵梁
     // 风挡遮阳带(顶部渐变深色)
@@ -264,13 +273,45 @@
     const glare = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map: glareTex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0.55 }));
     glare.position.set(-0.1, 1.17, 0.78); glare.lookAt(EYE); root3.add(glare);
 
-    /* ---------- 引擎盖(车漆色 + 白色条纹 + 进气口 + 固定扣) ---------- */
-    // 高度函数:中线略低、两侧翼子板隆起(“发力”造型,也让引擎盖在驾驶视角里更容易被看到)
-    const HOOD_Z0 = 1.00, HOOD_L = 1.30;
-    function hoodHalf(v) { return 0.93 - 0.26 * Math.pow(v, 1.2); }
-    function hoodY(u, v) { v = Math.max(0, Math.min(1, v)); return 0.992 - 0.085 * v - 0.012 * (1 - Math.abs(u)) * (1 - Math.abs(u)) + 0.075 * Math.pow(Math.abs(u), 3) + 0.010 * Math.sin(v * 3.14159); }
+    /* ---------- 前围雨刮盖板 + 一体化封闭 3D 引擎盖与前翼子板 ---------- */
+    const HOOD_Z0 = 0.96, HOOD_L = 1.40;
+    function sstep(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+    function hoodHalf(v) { return 0.96 - 0.22 * Math.pow(v, 1.25); }
+    function hoodY(u, v) {
+      v = Math.max(0, Math.min(1, v));
+      const au = Math.abs(u);
+      const base = 0.962 + 0.024 * sstep(0, 0.16, v) - 0.125 * Math.pow(v, 1.08);
+      const dome = 0.016 * Math.pow(Math.max(0, 1 - (au / 0.42) * (au / 0.42)), 1.6) * sstep(0.05, 0.25, v) * (1 - 0.65 * v);
+      const fenderLat = sstep(0.58, 0.88, au) * (1 - 0.35 * sstep(0.90, 1.0, au));
+      const fenderLong = 0.22 + 0.78 * Math.sin(Math.pow(v, 0.82) * Math.PI);
+      const fender = 0.052 * fenderLat * fenderLong;
+      const edgeRoll = -0.022 * sstep(0.91, 1.0, au);
+      const noseDrop = -0.030 * sstep(0.86, 1.0, v);
+      return base + dome + fender + edgeRoll + noseDrop;
+    }
     function flipUp(geo) { const idx = geo.index.array; for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; } geo.computeVertexNormals(); }
-    const hoodGeo = new THREE.PlaneGeometry(1, 1, 24, 18);
+
+    // 前挡风玻璃下沿集水盖板(衔接仪表台顶面与引擎盖后缘,彻底消除底盘悬空感)
+    const cowlGeo = new THREE.PlaneGeometry(1, 1, 24, 4);
+    {
+      const p = cowlGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2, t = Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const au = Math.abs(u);
+        const z = 0.90 + t * 0.16;
+        const yDash = 0.944 + 0.018 * sstep(0.65, 0.95, au);
+        const yLip = 0.966 + 0.014 * sstep(0.60, 0.90, au) - 0.010 * sstep(0.92, 1.0, au);
+        p.setXYZ(i, u * 0.985, yDash + (yLip - yDash) * t, z);
+      }
+      flipUp(cowlGeo);
+    }
+    root3.add(new THREE.Mesh(cowlGeo, M.dashLo));
+    // 低位隐藏式双雨刮臂(贴合盖板,增强挡风玻璃与机盖过渡的真实体量)
+    root3.add(tube(new V3(0.56, 0.972, 1.005), new V3(-0.04, 0.972, 1.035), 0.006, M.dashLo, 6));
+    root3.add(tube(new V3(-0.02, 0.972, 1.005), new V3(-0.62, 0.974, 1.038), 0.006, M.dashLo, 6));
+
+    // 引擎盖 + 一体前翼子板顶壳
+    const hoodGeo = new THREE.PlaneGeometry(1, 1, 32, 22);
     {
       const p = hoodGeo.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -279,29 +320,117 @@
       }
       flipUp(hoodGeo);
     }
-    root3.add(new THREE.Mesh(hoodGeo, M.paint));
-    // 中线白色条纹(沿用引擎盖曲面)
-    const stripeG = new THREE.PlaneGeometry(0.26, 1, 2, 18);
+    root3.add(new THREE.Mesh(hoodGeo, M.paintDouble));
+
+    // 左右前翼子板外侧裙边(与机盖外沿逐点缝合向下包覆至 y=0.50,形成完整实体车体)
+    for (const side of [-1, 1]) {
+      const flankGeo = new THREE.PlaneGeometry(1, 1, 22, 3);
+      const p = flankGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const v = Math.max(0, Math.min(1, p.getX(i) + 0.5));
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(side, v);
+        const topX = side * hoodHalf(v);
+        const archFlare = side * (0.026 * Math.sin(t * Math.PI) - 0.024 * t * t);
+        p.setXYZ(i, topX + archFlare, topY + (0.50 - topY) * t, HOOD_Z0 + v * HOOD_L);
+      }
+      if (side > 0) flipUp(flankGeo); else flankGeo.computeVertexNormals();
+      root3.add(new THREE.Mesh(flankGeo, M.paintDouble));
+    }
+    // 车头前包围下裙(封住机盖最前端)
+    const noseGeo = new THREE.PlaneGeometry(1, 1, 24, 2);
+    {
+      const p = noseGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2;
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(u, 1);
+        p.setXYZ(i, u * hoodHalf(1) * (1 - 0.04 * t), topY + (0.50 - topY) * t, HOOD_Z0 + HOOD_L + 0.03 * Math.sin(t * Math.PI * 0.7));
+      }
+      noseGeo.computeVertexNormals();
+    }
+    root3.add(new THREE.Mesh(noseGeo, M.paintDouble));
+    // 引擎盖后缘立面隔板(向下封至 y=0.70,完全遮蔽防火墙后侧)
+    const rearSkirtGeo = new THREE.PlaneGeometry(1, 1, 24, 1);
+    {
+      const p = rearSkirtGeo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 2;
+        const t = Math.max(0, Math.min(1, 0.5 - p.getY(i)));
+        const topY = hoodY(u, 0);
+        p.setXYZ(i, u * hoodHalf(0), topY + (0.70 - topY) * t, HOOD_Z0);
+      }
+      flipUp(rearSkirtGeo);
+    }
+    root3.add(new THREE.Mesh(rearSkirtGeo, M.dashLo));
+
+    // 引擎盖与左右翼子板接缝线(体现独立机盖嵌在车身内的结构层次)
+    for (const su of [-0.66, 0.66]) {
+      const seamG = new THREE.PlaneGeometry(0.011, 1, 1, 20);
+      const p = seamG.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const v = 0.055 + 0.91 * Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const x = su * hoodHalf(v) + p.getX(i);
+        p.setXYZ(i, x, hoodY(x / hoodHalf(v), v) + 0.0018, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(seamG);
+      root3.add(new THREE.Mesh(seamG, M.dashLo));
+    }
+    {
+      const rearGapG = new THREE.PlaneGeometry(1, 0.011, 16, 1);
+      const p = rearGapG.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const u = p.getX(i) * 1.32;
+        const v = 0.055 + p.getY(i);
+        p.setXYZ(i, u * hoodHalf(v), hoodY(u, v) + 0.0018, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(rearGapG);
+      root3.add(new THREE.Mesh(rearGapG, M.dashLo));
+    }
+
+    // 中线白色条纹(沿用引擎盖曲面,从后接缝起延伸至车头)
+    const stripeG = new THREE.PlaneGeometry(0.26, 1, 4, 22);
     {
       const p = stripeG.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const v = Math.max(0, Math.min(1, p.getY(i) + 0.5)), x = p.getX(i), u = x / hoodHalf(v);
-        p.setXYZ(i, x, hoodY(u, v) + 0.0025, HOOD_Z0 + v * HOOD_L);
+        const v = 0.058 + 0.935 * Math.max(0, Math.min(1, p.getY(i) + 0.5)), x = p.getX(i), u = x / hoodHalf(v);
+        p.setXYZ(i, x, hoodY(u, v) + 0.0022, HOOD_Z0 + v * HOOD_L);
       }
       flipUp(stripeG);
     }
     root3.add(new THREE.Mesh(stripeG, M.white));
-    // 进气口(深色斜槽)与固定扣
+
+    // 进气口(严格贴合引擎盖曲面的散热导风槽与斜向格栅)与固定扣
     const ventHood = new THREE.MeshStandardMaterial({ color: 0x07080a, roughness: 0.7, metalness: 0.3 });
-    for (const sx of [-0.40, 0.40]) {
-      const v = 0.45, u = sx / hoodHalf(v), y = hoodY(u, v) + 0.003, z = HOOD_Z0 + v * HOOD_L;
-      const vg = new THREE.PlaneGeometry(0.30, 0.34, 1, 1); vg.rotateX(-Math.PI / 2);
-      const vm = new THREE.Mesh(vg, ventHood); vm.position.set(sx, y, z); vm.rotation.y = sx > 0 ? -0.10 : 0.10; root3.add(vm);
-      for (let k = 0; k < 5; k++) { const sl = box(0.27, 0.005, 0.012, sx, y + 0.004, z - 0.12 + k * 0.06, M.alloy); sl.rotation.y = vm.rotation.y; root3.add(sl); }
+    for (const sx of [-0.36, 0.36]) {
+      const vg = new THREE.PlaneGeometry(0.26, 1, 6, 8);
+      const p = vg.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const vt = Math.max(0, Math.min(1, p.getY(i) + 0.5));
+        const v = 0.34 + vt * 0.26;
+        const x = sx + p.getX(i) + (vt - 0.5) * (sx > 0 ? -0.025 : 0.025);
+        const u = x / hoodHalf(v);
+        p.setXYZ(i, x, hoodY(u, v) + 0.0024, HOOD_Z0 + v * HOOD_L);
+      }
+      flipUp(vg);
+      root3.add(new THREE.Mesh(vg, ventHood));
+      for (let k = 0; k < 5; k++) {
+        const v = 0.37 + k * 0.05;
+        const lx = sx + (v - 0.47) * (sx > 0 ? -0.096 : 0.096);
+        const u = lx / hoodHalf(v);
+        const y0 = hoodY(u, v) + 0.0055;
+        const dyDz = (hoodY(u, v + 0.01) - hoodY(u, v - 0.01)) / (0.02 * HOOD_L);
+        const sl = box(0.24, 0.005, 0.012, lx, y0, HOOD_Z0 + v * HOOD_L, M.alloy, -Math.atan(dyDz), sx > 0 ? -0.09 : 0.09, 0);
+        root3.add(sl);
+      }
     }
-    for (const [px, pz] of [[-0.62, 1.20], [0.62, 1.20], [-0.46, 2.10], [0.46, 2.10]]) {
+    for (const [px, pz] of [[-0.54, 1.18], [0.54, 1.18], [-0.44, 2.12], [0.44, 2.12]]) {
       const v = (pz - HOOD_Z0) / HOOD_L, u = px / hoodHalf(v);
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 10), M.alloy); pin.position.set(px, hoodY(u, v) + 0.004, pz); root3.add(pin);
+      const dyDz = (hoodY(u, v + 0.01) - hoodY(u, v - 0.01)) / (0.02 * HOOD_L);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.010, 10), M.alloy);
+      pin.position.set(px, hoodY(u, v) + 0.003, pz);
+      pin.rotation.x = -Math.atan(dyDz);
+      root3.add(pin);
     }
 
     /* ---------- 方向盘(随输入转动)+ 双手 ---------- */
@@ -512,12 +641,12 @@
       root3.add(tube(mid, new V3(pos.x - side * 0.04, pos.y - 0.02, pos.z), 0.010, M.mirrorHouse, 8));
       return ledMat;
     }
-    const blindMatL = buildSideMirror(new V3(1.03, 1.045, 0.85), new V3(0.93, 0.96, 0.85), 0.165, 0.100, 0.64, 1.00, 1);
-    const blindMatR = buildSideMirror(new V3(-0.96, 1.115, 1.13), new V3(-0.91, 1.00, 1.02), 0.180, 0.106, 0.00, 0.36, -1);
+    const blindMatL = buildSideMirror(new V3(1.03, 1.045, 0.85), new V3(0.94, 0.96, 0.87), 0.165, 0.100, 0.64, 1.00, 1);
+    const blindMatR = buildSideMirror(new V3(-0.96, 1.115, 1.13), new V3(-0.935, 0.98, 0.97), 0.180, 0.106, 0.00, 0.36, -1);
 
     /* ---------- 对外接口 ---------- */
     function setEnv(env) { for (const m of envMats) { m.envMap = env; m.needsUpdate = true; } }
-    function setColor(hex) { M.paint.color.setHex(hex); M.accent.color.setHex(hex); }
+    function setColor(hex) { M.paint.color.setHex(hex); M.paintDouble.color.setHex(hex); M.accent.color.setHex(hex); }
     const _q = new THREE.Quaternion(), _qi = new THREE.Quaternion(), _v = new V3();
     let wheelVis = 0, prevGearNum = 0, shiftL = 0, shiftR = 0;
     const stickAnim = { t: 0, dur: 0.32, dir: 0, lastSeq: -1 };

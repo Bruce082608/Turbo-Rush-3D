@@ -44,8 +44,8 @@
       x: 0, y: 0, z: 0, heading: 0, slope: 0, vx: 0, vz: 0, yawRate: 0, steer: 0,
       vf: 0, vl: 0, speed: 0, slip: 0,
       grip: P.GRIP, drift: false, driftTime: 0, driftPrev: false, boostT: 0,
-      nitro: 0.35, nitroOn: false, nitroLock: false,
-      topFactor: 1, accFactor: 1, yawFactor: 1,
+      nitro: 0.35, nitroOn: false, nitroLock: false, infiniteNitro: false,
+      topFactor: 1, accFactor: 1, yawFactor: 1, speedCapMs: 0,
       manual: false, gear: 1, shiftCutT: 0, shiftDir: 0, shiftSeq: 0, rpm: 1000,
       // 道具状态:打滑(stunT)、减速(slowT)、涡轮(turboT)、护盾(shieldT)、回正(recoverT)
       stunT: 0, stunDur: 1, spinDir: 1, spinMag: 7, slowT: 0, turboT: 0, shieldT: 0, recoverT: 0,
@@ -134,10 +134,14 @@
     vl = c.vx * cosH - c.vz * sinH;
 
     // ---- 氮气 ----
+    if (c.infiniteNitro) {
+      c.nitro = 1;
+      c.nitroLock = false;
+    }
     const wantN = !locked && !stunned && inp.nitro && c.nitro > 0 && !c.nitroLock && vf > 2;
     if (!inp.nitro) c.nitroLock = false;
     c.nitroOn = wantN;
-    if (c.nitroOn) {
+    if (c.nitroOn && !c.infiniteNitro) {
       c.nitro -= P.NITRO_USE * dt;
       if (c.nitro <= 0) { c.nitro = 0; c.nitroOn = false; c.nitroLock = true; }
     }
@@ -149,6 +153,7 @@
     if (c.turboT > 0) { vmaxMul = Math.max(vmaxMul, P.TURBO_VMAX); accMul = Math.max(accMul, P.TURBO_ACC); }
     if (c.boostT > 0) { vmaxMul = Math.max(vmaxMul, 1.10); accMul = Math.max(accMul, 1.5); }
     let vmax = P.MAX_SPEED * c.topFactor * vmaxMul;
+    if (c.speedCapMs > 0) vmax = Math.min(vmax, c.speedCapMs);
     if (c.slowT > 0) vmax *= P.SLOW_MUL;
     if (c.onGrass) vmax *= 0.6;
     let acc = P.ACCEL * c.accFactor * (c.drift ? 0.6 : 1) * accMul;
@@ -159,7 +164,10 @@
         else { vf = Math.max(-P.REVERSE_MAX, vf - P.REVERSE_ACC * brake * dt); }
       } else if (throttle > 0.01) {
         if (vf < 0) vf = Math.min(0, vf + P.BRAKE * dt);        // 倒车时踩油门先刹停
-        else if (vf < vmax) vf += acc * throttle * Math.max(0, 1 - vf / vmax) * dt;
+        else if (vf < vmax) {
+          const effTarget = c.speedCapMs > 0 ? vmax * 1.08 : vmax;
+          vf = Math.min(vmax, vf + acc * throttle * Math.max(0, 1 - vf / effTarget) * dt);
+        }
       } else {
         const c0 = P.COAST + vf * 0.05;
         if (vf > 0) vf = Math.max(0, vf - c0 * dt); else if (vf < 0) vf = Math.min(0, vf + c0 * dt);
@@ -213,7 +221,8 @@
         } else if (throttle > 0.01) {
           if (vf < 0) vf = Math.min(0, vf + P.BRAKE * dt);
           else if (c.shiftCutT <= 0 && vf < Math.min(vmax, effTop * 1.005)) {
-            vf += acc * torqueMul * throttle * Math.max(0.18, 1 - vf / (vmax * 1.15)) * dt;
+            const nextVf = vf + acc * torqueMul * throttle * Math.max(0.18, 1 - vf / (vmax * 1.15)) * dt;
+            vf = c.speedCapMs > 0 ? Math.min(vmax, nextVf) : nextVf;
           }
         } else {
           const c0 = P.COAST + vf * 0.05;
@@ -229,7 +238,7 @@
       const fwdSlope = c.slope * (sinH * (c.trk.tx || 0) + cosH * (c.trk.tz || 1));
       vf -= fwdSlope * 8.5 * dt;
     }
-    if (vf > vmax) vf -= (vf - vmax) * Math.min(1, (c.slowT > 0 ? 2.4 : 1.6) * dt);
+    if (vf > vmax) vf -= (vf - vmax) * Math.min(1, (c.slowT > 0 ? 2.4 : c.speedCapMs > 0 ? 3.5 : 1.6) * dt);
     if (c.onGrass) vf -= vf * 0.75 * dt;
     if (stunned) vf -= vf * 0.85 * dt;
     c.brakeLight = brake > 0.05 && vf > 0.5 ? 1 : 0;

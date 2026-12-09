@@ -60,6 +60,10 @@
   #nfill{height:100%;width:0%;border-radius:9px;background:linear-gradient(90deg,#1f8bff,#18c6ff 60%,#b6f3ff);box-shadow:0 0 14px rgba(24,198,255,.8)}
   #nbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.22) 22px 24px)}
   #nitrobox.active #nfill{background:linear-gradient(90deg,#ff7a1f,#ffd23f 60%,#fff);box-shadow:0 0 22px rgba(255,160,40,.95)}
+  #nitrobox.inf{border-color:rgba(56,214,255,.65);box-shadow:0 0 18px rgba(24,198,255,.28)}
+  #nitrobox.inf .top b{color:#7ff0ff}
+  #nitrobox.inf #nfill{background:linear-gradient(90deg,#18c6ff,#7ff0ff 55%,#fff);box-shadow:0 0 16px rgba(56,214,255,.9)}
+  #nitrobox.inf.active #nfill{background:linear-gradient(90deg,#ff7a1f,#ffd23f 60%,#fff);box-shadow:0 0 22px rgba(255,160,40,.95)}
   #nitrobox.active{animation:pulseSide .35s infinite alternate}
   #nitrobox.ready #nfill{animation:glow 1s infinite alternate}
   @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.025)}}
@@ -152,8 +156,8 @@
 
   /* 主页底部悬浮坞 */
   .m-lobby-dock{
-    display:flex;align-items:stretch;gap:14px;padding:12px;border-radius:20px;
-    width:min(1080px,100%);
+    display:flex;align-items:stretch;gap:12px;padding:12px;border-radius:20px;
+    width:min(1180px,100%);
   }
   .m-dock-track{
     flex:1.25 1 280px;display:flex;align-items:center;gap:14px;padding:8px 12px 8px 8px;
@@ -170,13 +174,16 @@
   .m-dock-sub{font-size:12px;color:rgba(255,255,255,.68);margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .m-dock-sub span:last-child{color:#ffb96b;font-weight:600;white-space:nowrap}
 
-  .m-dock-chips{display:flex;gap:10px;flex:1.7 1 420px;min-width:0}
+  .m-dock-chips{display:flex;gap:10px;flex:2.05 1 520px;min-width:0}
   .m-chip-btn{
     flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;
     padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
     background:rgba(255,255,255,.06);color:#fff;text-align:left;cursor:pointer;transition:all .18s;
   }
   .m-chip-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+  #lobbyCheatBtn.active{border-color:rgba(56,214,255,.65);background:linear-gradient(135deg,rgba(24,198,255,.18),rgba(255,138,31,.12));box-shadow:0 0 18px rgba(24,198,255,.2)}
+  #lobbyCheatBtn.active .m-chip-lbl{color:#9ee8ff}
+  #lobbyCheatBtn.active .m-chip-val{color:#ffd59a}
   .m-chip-lbl{font-size:11px;letter-spacing:.18em;color:rgba(255,255,255,.55);text-transform:uppercase}
   .m-chip-val{font:700 15px/1.2 var(--font);display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
   .m-chip-btn{min-width:0;overflow:hidden}.m-chip-sub,.m-chip-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -430,6 +437,40 @@
   .rv-meta b{font-size:12px;color:#ffd59a}.rv-meta small{font-size:10.5px;color:rgba(215,230,250,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rv-row input{flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:#fff;font:600 14px var(--font);outline:none}
   .rv-row input::placeholder{color:rgba(255,255,255,.35)}
+  #cheatModal{z-index:32;background:rgba(4,8,16,.52)}
+  #cheatModal .card{
+    width:min(560px,94vw);max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:22px 26px;border-radius:22px;background:rgba(12,18,34,.90);border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);scrollbar-width:thin;
+  }
+  .cheat-list{display:flex;flex-direction:column;gap:12px}
+  .cheat-item{padding:14px 16px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:border-color .16s,background .16s}
+  .cheat-item.on{border-color:rgba(56,214,255,.52);background:rgba(24,198,255,.09)}
+  .cheat-row-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cheat-info b{display:block;font-size:15.5px;color:#fff}
+  .cheat-info small{display:block;margin-top:3px;font-size:12px;color:rgba(215,232,255,.7);line-height:1.45}
+  .cheat-toggle{
+    flex-shrink:0;min-width:94px;padding:8px 14px;border-radius:11px;border:1.5px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:rgba(255,255,255,.84);font:700 13px var(--font);cursor:pointer;transition:all .15s;
+  }
+  .cheat-toggle:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42)}
+  .cheat-toggle.on{
+    background:linear-gradient(180deg,#ffc15f,#ff7a1f);border-color:#ffd9a8;color:#2a1200;
+    box-shadow:0 4px 14px rgba(255,130,30,.38);
+  }
+  .cheat-slider-wrap{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px}
+  .cheat-slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .cheat-slider-head span{font-size:12px;color:rgba(215,232,255,.78)}
+  .cheat-speed-readout{font:italic 900 26px/1 var(--num);color:#7fe7ff;text-shadow:0 0 12px rgba(56,214,255,.35);font-variant-numeric:tabular-nums}
+  .cheat-speed-readout.off{color:rgba(255,255,255,.45);text-shadow:none}
+  .cheat-range{width:100%;height:8px;accent-color:#ff8a1f;cursor:pointer}
+  .cheat-presets{display:flex;gap:7px;flex-wrap:wrap}
+  .cheat-preset{
+    flex:1 1 76px;padding:6px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06);color:#e8f2ff;font:600 12px var(--font);cursor:pointer;transition:all .14s;
+  }
+  .cheat-preset:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.38)}
+  .cheat-preset.sel{background:rgba(56,210,255,.22);border-color:rgba(56,210,255,.72);color:#9ee8ff}
   #pause .card{padding:26px 34px;border-radius:20px;background:rgba(12,18,34,.8);border:1px solid rgba(255,255,255,.2);text-align:center}
   #pause h2{font:italic 900 40px var(--num);letter-spacing:.2em;margin-bottom:8px}
   .pause-radio-now{font-size:12.5px;color:#9ee8ff;margin-bottom:8px;opacity:.92}
@@ -845,7 +886,6 @@
     .m-dock-track{flex:none;padding:6px 10px 6px 6px}
     .m-dock-thumb{width:84px;height:48px}
     .m-dock-chips{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-    .m-dock-chips .m-chip-btn:last-child{grid-column:1 / -1}
     .m-chip-btn{padding:7px 9px}
     #startBtn{min-width:0;width:100%;padding:11px 16px;font-size:19px}
     .m-panel{padding:12px 12px;max-height:calc(100dvh - 122px - var(--sat) - var(--sab));border-radius:16px}
@@ -1010,6 +1050,11 @@
               <span class="m-chip-lbl">对手阵容</span>
               <span class="m-chip-val" id="lobbyRivalVal">本场 7 名对手</span>
               <span class="m-chip-sub" id="lobbyRivalSub">自定义对手名字 ›</span>
+            </button>
+            <button id="lobbyCheatBtn" class="m-chip-btn" type="button" title="开启无限氮气或自定义玩家速度上限">
+              <span class="m-chip-lbl">作弊选项</span>
+              <span class="m-chip-val" id="lobbyCheatVal">未开启</span>
+              <span class="m-chip-sub" id="lobbyCheatSub">无限氮气 / 速度上限 ›</span>
             </button>
           </div>
           <button id="startBtn" type="button"><span>开 始 比 赛</span><small>选赛道 · 赛事 · 座驾</small></button>
@@ -1244,6 +1289,45 @@
     <div id="rivalList" class="rv-list"></div>
     <div class="btns"><button id="rivalResetBtn" type="button">恢复默认</button><button class="pri" id="rivalDoneBtn" type="button">完成</button></div>
     <div class="kb-hint">Tab / Enter 下一位 · Esc 关闭</div>
+  </div></div>
+
+  <div id="cheatModal" class="overlay hidden"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cheatTitle">
+    <div class="rv-head"><h2 id="cheatTitle">⚡ 作弊选项 · CHEATS</h2><small>仅对玩家座驾生效 · 自动保存配置</small></div>
+    <div class="cheat-list">
+      <div id="cheatInfNitroCard" class="cheat-item">
+        <div class="cheat-row-top">
+          <div class="cheat-info">
+            <b>无限氮气 (Infinite Nitro)</b>
+            <small>氮气槽始终保持 100% 满格，按喷射键可无限持续释放氮气</small>
+          </div>
+          <button id="cheatInfNitroBtn" class="cheat-toggle" type="button">已关闭</button>
+        </div>
+      </div>
+      <div id="cheatSpeedCapCard" class="cheat-item">
+        <div class="cheat-row-top">
+          <div class="cheat-info">
+            <b>自定义速度上限 (最大 300 km/h)</b>
+            <small>自由调节玩家车辆极速上限（含氮气喷射上限），范围 100 - 300 km/h</small>
+          </div>
+          <button id="cheatSpeedCapBtn" class="cheat-toggle" type="button">原厂默认</button>
+        </div>
+        <div class="cheat-slider-wrap">
+          <div class="cheat-slider-head">
+            <span>目标速度上限 (100 - 300 km/h)</span>
+            <b id="cheatSpeedVal" class="cheat-speed-readout">300 KM/H</b>
+          </div>
+          <input id="cheatSpeedRange" class="cheat-range" type="range" min="100" max="300" step="1" value="300">
+          <div class="cheat-presets" id="cheatSpeedPresets">
+            <button class="cheat-preset" type="button" data-spd="180">180 km/h</button>
+            <button class="cheat-preset" type="button" data-spd="248">248 原厂</button>
+            <button class="cheat-preset" type="button" data-spd="280">280 km/h</button>
+            <button class="cheat-preset" type="button" data-spd="300">300 MAX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btns"><button id="cheatResetBtn" type="button">全部关闭</button><button class="pri" id="cheatDoneBtn" type="button">完成</button></div>
+    <div class="kb-hint">拖动滑块或点击预设自动启用速度上限 · 最高 300 km/h · Esc 关闭</div>
   </div></div>
 
   <div id="pause" class="overlay hidden"><div class="card"><h2>暂 停</h2><div id="pauseRadioNow" class="pause-radio-now">📻 全频混播 · 准备中</div><div class="btns"><button class="pri" id="resumeBtn">继续 (P)</button><button id="pauseRadioBtn" type="button">📻 音乐电台</button><button id="pauseControlsBtn" type="button">自定义键位</button><button id="pauseFsBtn" type="button">全屏切换</button><button id="quitBtn">退出比赛</button></div><div class="kb-hint">Enter / Space 确认 · ← / → 切换按钮 · P 继续 · [ 换台 · ] 切歌</div></div></div>
